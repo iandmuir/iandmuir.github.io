@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ian's Valencia</title>
+<meta name="description" content="Ian Muir's favorite places to eat, drink, and wander in Valencia, Spain.">
+<link rel="canonical" href="https://iandmuir.com/valencia/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Ian's Valencia">
+<meta property="og:description" content="Favorite haunts from my time living in the city. Eat, drink, and wander well.">
+<meta property="og:url" content="https://iandmuir.com/valencia/">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7f2,#10161c);--card:light-dark(#fff,#19222b);--ink:light-dark(#1b1f24,#eef1f4);--mute:light-dark(#5d6670,#a3adb8);
+--line:light-dark(#eadfd2,#2a3540);--or:#e8650d;--orInk:light-dark(#b84a00,#ff9a52);--blue:light-dark(#0f3b5f,#9cc7ec);
+--sea:light-dark(#cfe3f2,#16334a);--land:light-dark(#fff3e6,#1c2631);--park:light-dark(#9fd3a8,#2f6b45);--tile:#f2c230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+html{scroll-padding-top:72px}
+.hero{background:var(--or);color:#fff;padding:32px 16px 0}
+.hero .in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(40px,7vw,52px);font-weight:800}
+.hero p{font-size:17px;margin:12px 0 0;max-width:40ch}
+.hero .ck{font-size:14px;margin:16px 0}
+.pdf{display:inline-block;background:#fff;color:#8f3900;font-weight:600;text-decoration:none;padding:11px 18px;border-radius:8px;margin-bottom:28px}
+.pdf:hover{background:#fff3e6}.pdf:focus-visible{outline:3px solid #0f3b5f;outline-offset:2px}
+.map{background:var(--sea);border-radius:14px 14px 0 0;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.map text{font:600 10px Inter,sans-serif}
+.map a:focus-visible circle{stroke:var(--tile);stroke-width:4}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--blue);position:sticky;top:0;z-index:5;scrollbar-width:none}
+nav.scroll a{flex:none;color:light-dark(#fff,#0f1a24);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.35)}
+nav.scroll a:focus-visible{outline:3px solid var(--tile)}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 40px}
+.turia{background:var(--park);color:light-dark(#0e3a1d,#eaf7ee);border-radius:14px;padding:20px;margin:24px 0 8px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.turia h2{font-size:24px}
+.turia p{margin:4px 0 0;flex:1 1 300px}
+section{padding-top:28px}
+section>h2{font-size:clamp(26px,4vw,34px);color:var(--blue)}
+section>.sub{color:var(--mute);margin:6px 0 4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 32px}
+h3{font-size:15px;font-weight:600;color:var(--orInk);margin:18px 0 6px}
+ul{list-style:none;margin:0;padding:0}
+li{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
+li .n{width:24px;height:24px;border-radius:50%;background:var(--or);color:#fff;font:600 12px/24px Inter,sans-serif;text-align:center;margin-top:2px}
+li .n.x{background:var(--blue);color:var(--bg)}
+li b a{text-decoration-color:var(--line);text-underline-offset:3px}
+li b a:hover{text-decoration-color:currentColor}
+li .tip{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+li .chk{display:inline-block;font-size:12px;font-weight:600;color:var(--orInk);border:1px solid currentColor;border-radius:99px;padding:0 7px;margin-inline-start:6px;vertical-align:1px}
+li:target{background:light-dark(#fff1e3,#2a2016)}
+.extras{background:var(--blue);color:light-dark(#fff,#0f1a24);margin-top:40px;padding:8px 16px 32px}
+.extras .wrap{max-width:1100px;margin:0 auto}
+.extras section>h2,.extras h3{color:inherit}
+.extras .sub{color:inherit;opacity:.85}
+.extras li{border-color:rgba(255,255,255,.25)}
+.extras li .tip{color:inherit;opacity:.85}
+.extras li .n{background:var(--tile);color:#1b1f24}
+.bye{font-family:Archivo,Inter,sans-serif;font-size:22px;font-weight:600;margin:28px 0 0}
+footer{max-width:1100px;margin:0 auto;padding:16px;color:var(--mute);font-size:13px}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero .ck{margin-bottom:16px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@page{size:Letter;margin:.45in 0 .35in}@page:first{margin-top:0}
+@media print{
+:root{color-scheme:light!important}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-size:12.5px;line-height:1.45;background:#fff}
+nav.scroll,.pdf{display:none!important}
+.hero{padding:.45in .55in 0}.hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}
+.hero h1{font-size:40px}.hero p{font-size:14px}.hero .ck{font-size:11px;margin:10px 0 24px}
+main,.extras{padding-left:.55in;padding-right:.55in}
+.turia{padding:12px 16px;margin:16px 0 0}.turia h2{font-size:18px}
+section{padding-top:14px}section>h2{font-size:22px}
+section>h2,section>.sub,h3{break-after:avoid}
+.cols{display:block;columns:2;column-gap:28px}.cols>div{break-inside:avoid-column;padding-top:1px}
+h3{font-size:12.5px;margin:10px 0 2px}
+li{padding:5px 0;break-inside:avoid}li .tip{font-size:11px}li .chk{font-size:10px}
+.extras,.turia,section{break-inside:avoid}.extras .cols>div{break-inside:auto}
+.extras{margin-top:20px;padding-bottom:20px}.bye{font-size:18px;margin-top:16px}
+footer{padding:12px .55in;font-size:10.5px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<div>
+<h1>Ian's Valencia</h1>
+<p>Favorite haunts from my time living in the city. Eat, drink, and wander well.</p>
+<p class="ck">Details last checked fall 2026. Tap any name to open it in Google Maps; the numbers match the map.</p>
+<a class="pdf" href="ians-valencia.pdf" download="Ians-Valencia.pdf">Download as PDF</a>
+</div>
+<div class="map" aria-label="Schematic map of central Valencia with numbered pins"><svg id="map" viewBox="0 0 600 340" role="img"></svg></div>
+</div></header>
+<nav class="scroll" aria-label="Neighborhoods" id="nav"></nav>
+<main>
+<div class="turia">
+<h2>Don't miss: the Turia</h2>
+<p>The city rerouted its river after a 1957 flood and turned the old riverbed into a 9 km ribbon of park. Rent a bike (or grab a Valenbisi) and ride it end to end, from Cabecera Park to the City of Arts and Sciences. It's the best way to see Valencia.</p>
+</div>
+<div id="secs"></div>
+</main>
+<div class="extras"><div class="wrap" id="extras"></div></div>
+<footer>Opening hours and prices change, so check anything time-sensitive before you go.</footer>
+<script>
+{
+const S = [
+ {id:"old-town", name:"Ciutat Vella", sub:"The historic core: Gothic landmarks, El Carmen's lanes, and the big markets", groups:[
+  ["Sights", [
+   ["La Lonja de la Seda","stunning Gothic silk exchange with twisting, palm-tree columns; right opposite the Mercat Central","Free on Sundays and holidays.",39.4744,-0.3784,"https://www.google.com/maps/search/?api=1&query=La+Lonja+de+la+Seda+Valencia"],
+   ["Jardí Botànic","a hidden, 200-year-old garden oasis by the Torres de Quart; perfect for a quiet hour","Small entry fee. Closes on windy or rainy days.",39.4762,-0.3868,"https://www.google.com/maps/search/?api=1&query=Jard%C3%AD+Bot%C3%A0nic+Universitat+de+Val%C3%A8ncia"]]],
+  ["Markets", [
+   ["Mercat Central","a stunning Modernista market of iron, tiles, and stained glass; grab a bite at Ricard Camarena's Central Bar inside","Go in the morning, as stalls start closing early afternoon. Closed Sundays.",39.4735,-0.3790,"https://maps.google.com/?cid=1315899186325249421"]]],
+  ["Food", [
+   ["Le Favole","the carbonara tossed in a parmesan wheel is the move, and we loved it as much for the kids' playground out front as for the food","Book ahead; it gets busy.",39.4722,-0.3785,"https://maps.google.com/?cid=5739549716421363041"],
+   ["Bacaro","tiny, charming Italian spot; grab a terrace vermouth and order the croquetas","Closed Sunday and Monday. It's small, so book.",39.4718,-0.3718,"https://maps.google.com/?cid=16006208609112366218"],
+   ["Restaurante Yuso","solid paella and rice dishes on the pretty Plaça del Carme","Book on weekends, and make sure it's the Plaça del Carme branch.",39.4792,-0.3789,"https://maps.google.com/?cid=17035102046038072159"]]],
+  ["Coffee", [
+   ["Syra Coffee","solid specialty coffee, and the cardamom buns are a good reason to stop in","The Roger de Llòria branch.",39.4693,-0.3750,"https://maps.google.com/?cid=8116576843712424740"]]]]},
+ {id:"ruzafa", name:"Ruzafa & L'Eixample", sub:"The buzziest food-and-coffee streets, just south of the center", groups:[
+  ["Markets", [
+   ["Mercado de Colón","gorgeous Modernista market hall turned into cafés and bars; perfect for drinks on the terrace","Open late, until 2 AM (3 AM on Fridays and Saturdays).",39.4690,-0.3684,"https://maps.google.com/?cid=17317955146019029535"]]],
+  ["Coffee", [
+   ["Bluebell Coffee Roasters","Valencia's specialty-coffee pioneer; excellent filter coffee and brunch","",39.4619,-0.3758,"https://maps.google.com/?cid=13958552449102137194"],
+   ["East Crema Coffee","sleek, minimalist specialty coffee; stick to the filter coffee rather than the food","",39.4704,-0.3676,"https://maps.google.com/?cid=12120935592092373122"]]],
+  ["Gelato", [
+   ["Gelateria La Romana","proper Italian gelato near Gran Vía; the creamy flavors are the stars","",39.4669,-0.3679,"https://maps.google.com/?cid=7005629276119079255"]]]]},
+ {id:"pla-del-real", name:"El Pla del Real", sub:"Our old neighborhood: leafy streets around the Viveros gardens and the Fine Arts museum", groups:[
+  ["Parks", [
+   ["Jardines del Real (Viveros)","Valencia's prettiest park, on the old royal palace grounds, with fountains, rose gardens, and a big playground","Free. Opens 7:30 AM; closes 8:30 PM in winter, 9:30 PM in summer.",39.4795,-0.3680,"https://www.google.com/maps/search/?api=1&query=Jardines+del+Real+Viveros+Valencia"]]],
+  ["Food", [
+   ["Hundred","officially one of the best burgers in the world (No. 1 three years running!)","Book ahead.",39.4754,-0.3630,"https://maps.google.com/?cid=18377340143396503994"]]],
+  ["Coffee", [
+   ["Navel Brunch & Coffee","our old neighborhood spot, and finally some legitimately good coffee in the area; say hi to Javi, the owner","Weekdays only.",39.4802,-0.3633,"https://maps.google.com/?cid=7419440916959627857"]]]]},
+ {id:"alameda", name:"Alameda & the City of Arts and Sciences", sub:"Down the Turia toward Calatrava's futuristic complex", groups:[
+  ["Sights", [
+   ["City of Arts and Sciences","worth seeing even just from outside, ideally at the end of a Turia bike ride","The Oceanogràfic aquarium is the ticket most worth buying.",39.4555,-0.3530,"https://www.google.com/maps/search/?api=1&query=Ciudad+de+las+Artes+y+las+Ciencias+Valencia"]]],
+  ["Food", [
+   ["Arrosseria Flor de València","come for the rice, which is some of the best in the city","Book online and order your rice before noon on the day.",39.4681,-0.3558,"https://maps.google.com/?cid=1105523997542275738"]]]]},
+ {id:"benimaclet", name:"Benimaclet", sub:"A village-y, student-y neighborhood north of the river", groups:[
+  ["Food", [
+   ["El Aprendiz de Tapas","creative fusion tapas on a buzzy square; the octopus and ceviche are standouts","Book on weekends.",39.4822,-0.3602,"https://maps.google.com/?cid=15413679378283883065"]]]]},
+ {id:"cabanyal", name:"Cabanyal & the beaches", sub:"The old fishermen's quarter of tiled houses, and the city beach", groups:[
+  ["Beaches", [
+   ["Malvarrosa","the classic city beach; go for a swim, then a long paella lunch on the promenade","",39.4785,-0.3245,"https://www.google.com/maps/search/?api=1&query=Playa+de+la+Malvarrosa+Valencia"]]],
+  ["Food & drinks", [
+   ["Mercader Cabanyal","great food hall in a beautifully restored barrel factory; lots of choice, ideal before or after the beach","Open daily.",39.4696,-0.3341,"https://maps.google.com/?cid=8573712221011967978"],
+   ["Mercabanyal","lively open-air food hall a stone's throw from the beach; grab a bit of everything and a drink","Evenings only Mon–Thu; from noon Fri–Sun.",39.4721,-0.3257,"https://maps.google.com/?cid=17736078642580819922",1],
+   ["La Fábrica de Hielo","1920s ice factory turned arty hangout near the beach; live jazz, flea markets, and cold beers","Check its listings before you go.",39.4697,-0.3250,"https://maps.google.com/?cid=14567871498706068732",1]]]]}
+];
+const X = {id:"extras", name:"Extras!", sub:"Worth leaving the city for", groups:[["Day trips", [
+ ["La Albufera","peaceful lagoon and wetland reserve; spot birds at the Racó de l'Olla center, then catch a sunset boat ride from El Palmar","The center is open 9 AM–2 PM only. Bus 24 or 25 from the city, about 20 minutes.",0,0,"https://maps.google.com/?cid=4425380577350111516"],
+ ["Castell de Xàtiva","massive hilltop double fortress with sweeping views; Star Wars fans will recognize it from Andor season 2","C2 train from Estació del Nord, about 40–60 minutes. Closed Mondays; buy tickets online.",0,0,"https://maps.google.com/?cid=6612490457947618006"]]]]};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let n = 0; const pins = [];
+const sec = (s, extra) => `<section id="${s.id}"><h2>${esc(s.name)}</h2><p class="sub">${esc(s.sub)}</p><div class="cols">${s.groups.map(([g, items]) => `<div><h3>${esc(g)}</h3><ul>${items.map(([nm, txt, tip, la, lo, url, chk]) => {
+  const k = extra ? "" : ++n; if (!extra) pins.push({k, nm, la, lo, id: "i" + k});
+  return `<li id="${extra ? "" : "i" + k}"><span class="n${extra ? " x" : ""}">${extra ? "★" : k}</span><span><b><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a></b> — ${esc(txt)}${chk ? '<span class="chk">check it\'s open</span>' : ""}${tip ? `<span class="tip">${esc(tip)}</span>` : ""}</span></li>`;
+}).join("")}</ul></div>`).join("")}</div></section>`;
+document.getElementById("secs").innerHTML = S.map(s => sec(s)).join("");
+document.getElementById("extras").innerHTML = sec(X, true) + `<p class="bye">Bon viatge — and order the agua de València. 🍊</p>`;
+document.getElementById("nav").innerHTML = S.concat(X).map(s => `<a href="#${s.id}">${esc(s.id === "extras" ? "Day trips" : s.name)}</a>`).join("");
+
+// Schematic map: equirectangular projection of central Valencia.
+const W = 600, H = 340, lo0 = -0.395, lo1 = -0.315, la0 = 39.452, la1 = 39.487;
+const k = Math.cos(39.47 * Math.PI / 180);
+const sx = W / ((lo1 - lo0) * k), sy = H / (la1 - la0), sc = Math.min(sx, sy);
+const ox = (W - (lo1 - lo0) * k * sc) / 2;
+const P = (la, lo) => [ox + (lo - lo0) * k * sc, (la1 - la) * sc];
+const pt = a => a.map(([la, lo]) => P(la, lo).map(v => v.toFixed(1)).join(",")).join(" ");
+const turia = [[39.4749,-0.4079],[39.4770,-0.3990],[39.4790,-0.3900],[39.4800,-0.3840],[39.4798,-0.3770],[39.4785,-0.3715],[39.4760,-0.3675],[39.4725,-0.3655],[39.4680,-0.3635],[39.4630,-0.3600],[39.4580,-0.3555],[39.4530,-0.3500]];
+const coast = [[39.490,-0.3235],[39.478,-0.3238],[39.470,-0.3243],[39.463,-0.3262],[39.455,-0.3290],[39.448,-0.3320]];
+pins.forEach(p => { [p.x, p.y] = P(p.la, p.lo); });
+// Nudge crowded pins apart so every number stays readable.
+for (let t = 0; t < 60; t++) pins.forEach((a, i) => pins.slice(i + 1).forEach(b => {
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, m = (19 - d) / 2;
+  if (m > 0) { a.x -= dx / d * m; a.y -= dy / d * m; b.x += dx / d * m; b.y += dy / d * m; }
+}));
+const svg = document.getElementById("map");
+svg.innerHTML =
+  `<rect width="${W}" height="${H}" fill="var(--land)"/>` +
+  `<polygon points="${pt(coast)} ${W},${H} ${W},0 ${P(39.490,-0.3235)[0]},0" fill="var(--sea)"/>` +
+  `<polyline points="${pt(turia)}" fill="none" stroke="var(--park)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>` +
+  `<text x="${P(39.4822,-0.3850)[0]}" y="${P(39.4822,-0.3850)[1]}" fill="var(--mute)" text-anchor="middle">Turia gardens</text>` +
+  `<text x="${P(39.4600,-0.3215)[0]}" y="${P(39.4600,-0.3215)[1]}" fill="var(--blue)" text-anchor="end" transform="rotate(-80 ${P(39.4600,-0.3215).join(" ")})">Mediterranean</text>` +
+  pins.map(p => { const {x, y} = p; return `<a href="#${p.id}" aria-label="${esc(p.nm)}"><title>${esc(p.nm)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5" fill="var(--or)" stroke="var(--land)" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="#fff">${p.k}</text></a>`; }).join("");
+}
+</script>
+</body>
+</html>
