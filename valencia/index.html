@@ -96,7 +96,7 @@ footer{padding:12px .55in;font-size:10.5px}}
 <h1>Ian's Valencia</h1>
 <p>Favorite haunts from my time living in the city. Eat, drink, and wander well.</p>
 <p class="ck">Details last checked fall 2026. Tap any name to open it in Google Maps; the numbers match the map.</p>
-<a class="pdf" href="ians-valencia.pdf?v=20261222i" download="Ians-Valencia.pdf">Download as PDF</a>
+<a class="pdf" href="ians-valencia.pdf?v=20261222j" download="Ians-Valencia.pdf">Download as PDF</a>
 </div>
 <div class="map" aria-label="Schematic map of central Valencia with numbered pins"><svg id="map" viewBox="0 0 600 340" role="img"></svg></div>
 </div></header>
@@ -178,7 +178,7 @@ const sec = (s, extra) => `<section id="${s.id}"><h2>${esc(s.name)}</h2><p class
   return `<li id="${extra ? "" : "i" + k}"><span class="n${extra ? " x" : ""}">${extra ? "★" : k}</span><span><b><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a></b> — ${esc(txt)}${chk ? '<span class="chk">check it\'s open</span>' : ""}${tip ? `<span class="tip">${esc(tip)}${book ? ` <a href="${esc(book)}" target="_blank" rel="noopener">Book online</a>` : ""}</span>` : ""}</span></li>`;
 }).join("")}</ul></div>`).join("")}</div></section>`;
 document.getElementById("secs").innerHTML = S.map(s => sec(s)).join("");
-document.getElementById("extras").innerHTML = sec(X, true) + `<p class="bye">Bon viatge — and order the agua de València. 🍊</p>`;
+document.getElementById("extras").innerHTML = sec(X, true) + `<p class="bye">Bon viatge! 🍊</p>`;
 document.getElementById("nav").innerHTML = S.concat(X).map(s => `<a href="#${s.id}">${esc(s.id === "extras" ? "Extras" : s.name)}</a>`).join("");
 
 // Schematic map: equirectangular projection of central Valencia.
