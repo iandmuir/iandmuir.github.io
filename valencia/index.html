@@ -45,7 +45,7 @@ main{max-width:1100px;margin:0 auto;padding:8px 16px 40px}
 section{padding-top:28px}
 section>h2{font-size:clamp(26px,4vw,34px);color:var(--blue)}
 section>.sub{color:var(--mute);margin:6px 0 4px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 32px}
+.cols{columns:320px;column-gap:32px}.cols>div{padding-top:1px}h3{break-after:avoid}li{break-inside:avoid}
 h3{font-size:15px;font-weight:600;color:var(--orInk);margin:18px 0 6px}
 ul{list-style:none;margin:0;padding:0}
 li{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
@@ -79,10 +79,10 @@ main,.extras{padding-left:.55in;padding-right:.55in}
 .turia{padding:12px 16px;margin:16px 0 0}.turia h2{font-size:18px}
 section{padding-top:14px}section>h2{font-size:22px}
 section>h2,section>.sub,h3{break-after:avoid}
-.cols{display:block;columns:2;column-gap:28px}.cols>div{break-inside:avoid-column;padding-top:1px}
+.cols{display:block;columns:2;column-gap:28px}.cols>div{padding-top:1px}
 h3{font-size:12.5px;margin:10px 0 2px}
 li{padding:5px 0;break-inside:avoid}li .tip{font-size:11px}li .chk{font-size:10px}
-.extras,.turia,section{break-inside:avoid}.extras .cols>div{break-inside:auto}
+.extras,.turia,section{break-inside:avoid}
 .extras{margin-top:20px;padding-bottom:20px}.bye{font-size:18px;margin-top:16px}
 footer{padding:12px .55in;font-size:10.5px}}
 </style>
@@ -93,7 +93,7 @@ footer{padding:12px .55in;font-size:10.5px}}
 <h1>Ian's Valencia</h1>
 <p>Favorite haunts from my time living in the city. Eat, drink, and wander well.</p>
 <p class="ck">Details last checked fall 2026. Tap any name to open it in Google Maps; the numbers match the map.</p>
-<a class="pdf" href="ians-valencia.pdf?v=20261222c" download="Ians-Valencia.pdf">Download as PDF</a>
+<a class="pdf" href="ians-valencia.pdf?v=20261222d" download="Ians-Valencia.pdf">Download as PDF</a>
 </div>
 <div class="map" aria-label="Schematic map of central Valencia with numbered pins"><svg id="map" viewBox="0 0 600 340" role="img"></svg></div>
 </div></header>
@@ -121,7 +121,8 @@ const S = [
    ["Bacaro","tiny, charming Italian spot; grab a terrace vermouth and order the croquetas","Closed Sunday and Monday. It's small, so book.",39.4718,-0.3718,"https://maps.google.com/?cid=16006208609112366218"],
    ["Restaurante Yuso","solid paella and rice dishes on the pretty Plaça del Carme","Book on weekends, and make sure it's the Plaça del Carme branch.",39.4792,-0.3789,"https://maps.google.com/?cid=17035102046038072159"],
    ["Tagomago","very reasonable set menu and a great terrace, right in the old town; one of the few places you can book online","Weekday lunch menu is about €15 for three courses; a bit more at night and on weekends.",39.4720,-0.3738,"https://maps.google.com/?cid=9582617584244095961",0,"https://www.covermanager.com/reserve/module_restaurant/restaurante-tagomago-valencia/english"],
-   ["La Calita","great veggie options and a lovely terrace tucked away behind the restaurant","Book ahead at busy times.",39.4748,-0.3764,"https://www.google.com/maps/search/?api=1&query=La+Calita+Carrer+de+la+Tapineria+16+Valencia"]]],
+   ["La Calita","great veggie options and a lovely terrace tucked away behind the restaurant","Book ahead at busy times.",39.4748,-0.3764,"https://www.google.com/maps/search/?api=1&query=La+Calita+Carrer+de+la+Tapineria+16+Valencia"],
+   ["Helen Berger","on the fancier side, but a lifesaver if you want an early dinner; the kitchen serves all day, while many places don't open until 7:30 PM or later","Inside the Helen Berger hotel.",39.4723,-0.3725,"https://www.google.com/maps/search/?api=1&query=Restaurante+Helen+Berger+Valencia",0,"https://www.opentable.com/r/helen-berger-valencia"]]],
   ["Coffee", [
    ["Syra Coffee","solid specialty coffee, and the cardamom buns are a good reason to stop in","The Roger de Llòria branch.",39.4693,-0.3750,"https://maps.google.com/?cid=8116576843712424740"]]]]},
  {id:"ruzafa", name:"Ruzafa & L'Eixample", sub:"The buzziest food-and-coffee streets, just south of the center", groups:[
