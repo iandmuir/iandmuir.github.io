@@ -93,7 +93,7 @@ footer{padding:12px .55in;font-size:10.5px}}
 <h1>Ian's Valencia</h1>
 <p>Favorite haunts from my time living in the city. Eat, drink, and wander well.</p>
 <p class="ck">Details last checked fall 2026. Tap any name to open it in Google Maps; the numbers match the map.</p>
-<a class="pdf" href="ians-valencia.pdf" download="Ians-Valencia.pdf">Download as PDF</a>
+<a class="pdf" href="ians-valencia.pdf?v=20261222b" download="Ians-Valencia.pdf">Download as PDF</a>
 </div>
 <div class="map" aria-label="Schematic map of central Valencia with numbered pins"><svg id="map" viewBox="0 0 600 340" role="img"></svg></div>
 </div></header>
@@ -119,10 +119,13 @@ const S = [
   ["Food", [
    ["Le Favole","the carbonara tossed in a parmesan wheel is the move, and we loved it as much for the kids' playground out front as for the food","Book ahead; it gets busy.",39.4722,-0.3785,"https://maps.google.com/?cid=5739549716421363041"],
    ["Bacaro","tiny, charming Italian spot; grab a terrace vermouth and order the croquetas","Closed Sunday and Monday. It's small, so book.",39.4718,-0.3718,"https://maps.google.com/?cid=16006208609112366218"],
-   ["Restaurante Yuso","solid paella and rice dishes on the pretty Plaça del Carme","Book on weekends, and make sure it's the Plaça del Carme branch.",39.4792,-0.3789,"https://maps.google.com/?cid=17035102046038072159"]]],
+   ["Restaurante Yuso","solid paella and rice dishes on the pretty Plaça del Carme","Book on weekends, and make sure it's the Plaça del Carme branch.",39.4792,-0.3789,"https://maps.google.com/?cid=17035102046038072159"],
+   ["Tagomago","very reasonable set menu and a great terrace, right in the old town; one of the few places you can book online","Weekday lunch menu is about €15 for three courses; a bit more at night and on weekends.",39.4720,-0.3738,"https://maps.google.com/?cid=9582617584244095961",0,"https://www.covermanager.com/reserve/module_restaurant/restaurante-tagomago-valencia/english"]]],
   ["Coffee", [
    ["Syra Coffee","solid specialty coffee, and the cardamom buns are a good reason to stop in","The Roger de Llòria branch.",39.4693,-0.3750,"https://maps.google.com/?cid=8116576843712424740"]]]]},
  {id:"ruzafa", name:"Ruzafa & L'Eixample", sub:"The buzziest food-and-coffee streets, just south of the center", groups:[
+  ["Parks", [
+   ["Parc Central","cool new park on old railway land, with fountains, themed gardens, restored rail warehouses, and a play area for kids; easy to pair with coffee or lunch in Ruzafa","Free. Opens 8 AM; closes 7 PM in fall and winter, 9 PM in spring and summer.",39.4576,-0.3785,"https://www.google.com/maps/search/?api=1&query=Parc+Central+Valencia"]]],
   ["Markets", [
    ["Mercado de Colón","gorgeous Modernista market hall turned into cafés and bars; perfect for drinks on the terrace","Open late, until 2 AM (3 AM on Fridays and Saturdays).",39.4690,-0.3684,"https://maps.google.com/?cid=17317955146019029535"]]],
   ["Coffee", [
@@ -161,9 +164,9 @@ const X = {id:"extras", name:"Extras!", sub:"Worth leaving the city for", groups
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let n = 0; const pins = [];
-const sec = (s, extra) => `<section id="${s.id}"><h2>${esc(s.name)}</h2><p class="sub">${esc(s.sub)}</p><div class="cols">${s.groups.map(([g, items]) => `<div><h3>${esc(g)}</h3><ul>${items.map(([nm, txt, tip, la, lo, url, chk]) => {
+const sec = (s, extra) => `<section id="${s.id}"><h2>${esc(s.name)}</h2><p class="sub">${esc(s.sub)}</p><div class="cols">${s.groups.map(([g, items]) => `<div><h3>${esc(g)}</h3><ul>${items.map(([nm, txt, tip, la, lo, url, chk, book]) => {
   const k = extra ? "" : ++n; if (!extra) pins.push({k, nm, la, lo, id: "i" + k});
-  return `<li id="${extra ? "" : "i" + k}"><span class="n${extra ? " x" : ""}">${extra ? "★" : k}</span><span><b><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a></b> — ${esc(txt)}${chk ? '<span class="chk">check it\'s open</span>' : ""}${tip ? `<span class="tip">${esc(tip)}</span>` : ""}</span></li>`;
+  return `<li id="${extra ? "" : "i" + k}"><span class="n${extra ? " x" : ""}">${extra ? "★" : k}</span><span><b><a href="${esc(url)}" target="_blank" rel="noopener">${esc(nm)}</a></b> — ${esc(txt)}${chk ? '<span class="chk">check it\'s open</span>' : ""}${tip ? `<span class="tip">${esc(tip)}${book ? ` <a href="${esc(book)}" target="_blank" rel="noopener">Book online</a>` : ""}</span>` : ""}</span></li>`;
 }).join("")}</ul></div>`).join("")}</div></section>`;
 document.getElementById("secs").innerHTML = S.map(s => sec(s)).join("");
 document.getElementById("extras").innerHTML = sec(X, true) + `<p class="bye">Bon viatge — and order the agua de València. 🍊</p>`;
