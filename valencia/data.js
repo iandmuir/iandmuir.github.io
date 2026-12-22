@@ -38,6 +38,8 @@ sections: [
  {id:"pla-del-real", name:"El Pla del Real", sub:"Our old neighborhood: leafy streets around the Viveros gardens and the Fine Arts museum", groups:[
   ["Parks", [
    ["Jardines del Real (Viveros)","Valencia's prettiest park, on the old royal palace grounds, with fountains, rose gardens, and a big playground","Free. Opens 7:30 AM; closes 8:30 PM in winter, 9:30 PM in summer.",39.4795,-0.3680,"https://www.google.com/maps/search/?api=1&query=Jardines+del+Real+Viveros+Valencia"]]],
+  ["Museums", [
+   ["Museo de Bellas Artes","fine-arts museum in a grand old palace right beside the Viveros gardens; look for Velázquez's self-portrait, plus works by Goya, El Greco, and Valencia's own Sorolla","Free. Open 10 AM–8 PM; closed Mondays.",39.4793,-0.3710,"https://www.google.com/maps/search/?api=1&query=Museo+de+Bellas+Artes+de+Valencia"]]],
   ["Food", [
    ["Hundred","officially one of the best burgers in the world (No. 1 three years running!)","Book ahead.",39.4754,-0.3630,"https://maps.google.com/?cid=18377340143396503994"]]],
   ["Coffee", [
