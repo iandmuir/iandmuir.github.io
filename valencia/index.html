@@ -74,17 +74,17 @@ footer{max-width:1100px;margin:0 auto;padding:16px;color:var(--mute);font-size:1
 @media print{
 :root{color-scheme:light!important}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-size:12.5px;line-height:1.45;background:#fff}
+body{font-size:12px;line-height:1.42;background:#fff}
 nav.scroll,.pdf{display:none!important}
-.hero{padding:.45in .55in 0}.hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}
+.hero{padding:.45in .55in 0}.hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
 .hero h1{font-size:40px}.hero p{font-size:14px}.hero .ck{font-size:11px;margin:10px 0 24px}
 main,.extras{padding-left:.55in;padding-right:.55in}
-.turia{padding:12px 16px;margin:16px 0 0}.turia h2{font-size:18px}
+.turia{padding:9px 16px;margin:12px 0 0}.turia h2{font-size:18px}
 section{padding-top:8px}section>h2{font-size:22px}
 section>h2,section>.sub,h3{break-after:avoid}
 .cols{display:block;columns:2;column-gap:28px}.cols:not(:has(li+li,div+div)){columns:auto;max-width:48%}.cols>div{padding-top:1px}
 h3{font-size:12.5px;margin:7px 0 1px}
-li{padding:5px 0;break-inside:avoid}li .tip{font-size:11px}li .chk{font-size:10px}
+li{padding:4px 0;break-inside:avoid}li .tip{font-size:11px}li .chk{font-size:10px}
 .extras,.turia,section{break-inside:avoid}
 .extras{margin-top:20px;padding-bottom:20px}.bye{font-size:18px;margin-top:16px}
 footer{padding:12px .55in;font-size:10.5px}}
@@ -96,7 +96,7 @@ footer{padding:12px .55in;font-size:10.5px}}
 <h1>Ian's Valencia</h1>
 <p>Favorite haunts from my time living in the city. Eat, drink, and wander well.</p>
 <p class="ck">Details last checked fall 2026. Tap any name to open it in Google Maps; the numbers match the map.</p>
-<a class="pdf" href="ians-valencia.pdf?v=20261222k" download="Ians-Valencia.pdf">Download as PDF</a>
+<a class="pdf" href="ians-valencia.pdf?v=20261222l" download="Ians-Valencia.pdf">Download as PDF</a>
 </div>
 <div class="map" aria-label="Schematic map of central Valencia with numbered pins"><svg id="map" viewBox="0 0 600 370" role="img"></svg></div>
 </div></header>
@@ -115,6 +115,8 @@ footer{padding:12px .55in;font-size:10.5px}}
 const S = [
  {id:"old-town", name:"Ciutat Vella", sub:"The historic core: Gothic landmarks, El Carmen's lanes, and the big markets", groups:[
   ["Sights", [
+   ["Plaça de la Reina & the Cathedral","the heart of the old town: a big pedestrian square leading up to the cathedral, home to a chalice many believe is the Holy Grail; climb the Miguelete bell tower for the view","Cathedral €12 with audio guide; the tower is a separate ticket. Sunday visits start at 2 PM.",39.4750,-0.3753,"https://www.google.com/maps/search/?api=1&query=Catedral+de+Valencia"],
+   ["Plaça Redona","worth a quick peek for its unusual shape: a round little square from 1840, hidden inside a ring of buildings and long home to lace and haberdashery stalls","Locals used to call it El Clot, or \"the hole.\"",39.4736,-0.3766,"https://www.google.com/maps/search/?api=1&query=Pla%C3%A7a+Redona+Valencia"],
    ["La Lonja de la Seda","stunning Gothic silk exchange with twisting, palm-tree columns; right opposite the Mercat Central","Free on Sundays and holidays.",39.4744,-0.3784,"https://www.google.com/maps/search/?api=1&query=La+Lonja+de+la+Seda+Valencia"],
    ["Jardí Botànic","a hidden, 200-year-old garden oasis by the Torres de Quart; perfect for a quiet hour","Small entry fee. Closes on windy or rainy days.",39.4762,-0.3868,"https://www.google.com/maps/search/?api=1&query=Jard%C3%AD+Bot%C3%A0nic+Universitat+de+Val%C3%A8ncia"]]],
   ["Markets", [
