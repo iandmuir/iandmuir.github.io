@@ -96,9 +96,9 @@ footer{padding:12px .55in;font-size:10.5px}}
 <h1>Ian's Valencia</h1>
 <p>Favorite haunts from my time living in the city. Eat, drink, and wander well.</p>
 <p class="ck">Details last checked fall 2026. Tap any name to open it in Google Maps; the numbers match the map.</p>
-<a class="pdf" href="ians-valencia.pdf?v=20261222j" download="Ians-Valencia.pdf">Download as PDF</a>
+<a class="pdf" href="ians-valencia.pdf?v=20261222k" download="Ians-Valencia.pdf">Download as PDF</a>
 </div>
-<div class="map" aria-label="Schematic map of central Valencia with numbered pins"><svg id="map" viewBox="0 0 600 340" role="img"></svg></div>
+<div class="map" aria-label="Schematic map of central Valencia with numbered pins"><svg id="map" viewBox="0 0 600 370" role="img"></svg></div>
 </div></header>
 <nav class="scroll" aria-label="Neighborhoods" id="nav"></nav>
 <main>
@@ -154,7 +154,8 @@ const S = [
    ["Arrosseria Flor de València","come for the rice, which is some of the best in the city","Book online and order your rice before noon on the day.",39.4681,-0.3558,"https://maps.google.com/?cid=1105523997542275738"]]]]},
  {id:"benimaclet", name:"Benimaclet", sub:"A village-y, student-y neighborhood north of the river", groups:[
   ["Food", [
-   ["El Aprendiz de Tapas","creative fusion tapas on a buzzy square; the octopus and ceviche are standouts","Book on weekends.",39.4822,-0.3602,"https://maps.google.com/?cid=15413679378283883065"]]]]},
+   ["El Aprendiz de Tapas","creative fusion tapas on a buzzy square; the octopus and ceviche are standouts","Book on weekends.",39.4822,-0.3602,"https://maps.google.com/?cid=15413679378283883065"],
+   ["Bar La Negri","lively neighborhood bar with creative tapas; the oversized croquetas are a favorite","Closed Mondays; lunch only on Sundays. Reservations are online only, and it fills up on weekends.",39.48736,-0.36481,"https://maps.google.com/?cid=430277217445908919",0,"https://www.covermanager.com/reservation/module_restaurant/restaurante-lanegri/english"]]]]},
  {id:"cabanyal", name:"Cabanyal & the beaches", sub:"The old fishermen's quarter of tiled houses, and the city beach", groups:[
   ["Beaches", [
    ["Malvarrosa","the classic city beach; go for a swim, then a long paella lunch on the promenade","",39.4785,-0.3245,"https://www.google.com/maps/search/?api=1&query=Playa+de+la+Malvarrosa+Valencia"]]],
@@ -182,13 +183,13 @@ document.getElementById("extras").innerHTML = sec(X, true) + `<p class="bye">Bon
 document.getElementById("nav").innerHTML = S.concat(X).map(s => `<a href="#${s.id}">${esc(s.id === "extras" ? "Extras" : s.name)}</a>`).join("");
 
 // Schematic map: equirectangular projection of central Valencia.
-const W = 600, H = 340, lo0 = -0.395, lo1 = -0.315, la0 = 39.452, la1 = 39.487;
+const W = 600, H = 370, lo0 = -0.395, lo1 = -0.315, la0 = 39.452, la1 = 39.4901;
 const k = Math.cos(39.47 * Math.PI / 180);
 const sx = W / ((lo1 - lo0) * k), sy = H / (la1 - la0), sc = Math.min(sx, sy);
 const ox = (W - (lo1 - lo0) * k * sc) / 2;
 const P = (la, lo) => [ox + (lo - lo0) * k * sc, (la1 - la) * sc];
 const pt = a => a.map(([la, lo]) => P(la, lo).map(v => v.toFixed(1)).join(",")).join(" ");
-const coast = [[39.49,-0.3238],[39.483,-0.3235],[39.479,-0.3232],[39.475,-0.3228],[39.471,-0.322],[39.467,-0.321],[39.463,-0.319],[39.4618,-0.3232],[39.458,-0.325],[39.453,-0.3255],[39.448,-0.3255]];
+const coast = [[39.4950,-0.3240],[39.49,-0.3238],[39.483,-0.3235],[39.479,-0.3232],[39.475,-0.3228],[39.471,-0.322],[39.467,-0.321],[39.463,-0.319],[39.4618,-0.3232],[39.458,-0.325],[39.453,-0.3255],[39.448,-0.3255]];
 pins.forEach(p => { [p.x, p.y] = P(p.la, p.lo); });
 // Nudge crowded pins apart so every number stays readable.
 for (let t = 0; t < 60; t++) pins.forEach((a, i) => pins.slice(i + 1).forEach(b => {
@@ -197,20 +198,20 @@ for (let t = 0; t < 60; t++) pins.forEach((a, i) => pins.slice(i + 1).forEach(b 
 }));
 // Section areas, simplified from OpenStreetMap neighborhood borders: [id, label x, label y, label lines, outline].
 const AREAS = [
- ["old-town",88,92,["Ciutat","Vella"],"M206,116 197,103 187,93 180,88 170,79 166,76 157,69 146,61 142,58 137,54 132,53 123,49 118,48 111,47 106,48 101,50 87,57 65,71 58,75 49,79 44,82 34,85 82,171 87,161 88,163 103,178 107,180 113,182 116,183 127,187 129,187 137,189 143,192 149,193 151,193 153,192 160,185 171,175 179,168 185,161 193,153 197,147 201,145 210,140 217,135 210,124Z"],
- ["ruzafa",192,217,["Ruzafa &","L'Eixample"],"M259,216 251,198 240,174 237,168 235,163 217,135 210,140 201,145 197,147 193,153 185,161 179,168 171,175 160,185 153,192 151,193 149,193 143,192 137,189 126,232 104,315 145,292 253,234 264,229 262,224Z"],
- ["pla-del-real",262,152,["El Pla","del Real"],"M298,84 296,83 284,72 268,56 241,31 245,21 236,18 236,16 227,7 222,13 204,6 197,4 196,7 193,6 192,8 188,7 165,54 157,69 166,76 170,79 180,88 187,93 197,103 206,116 210,124 217,135 235,163 237,168 240,174 251,198 259,216 262,224 264,229 272,227 276,224 278,221 279,218 305,151 319,113 310,110 311,106 313,100 313,99 317,88 310,85 303,82 302,86Z"],
- ["alameda",346,256,["City of Arts","& Sciences"],"M278,221 276,224 272,227 264,229 266,235 269,243 275,253 277,256 282,260 270,265 270,268 274,271 278,275 276,278 257,307 250,317 243,322 244,326 222,360 264,360 324,327 360,340 362,336 369,321 377,323 380,323 386,323 393,322 400,321 402,305 404,293 406,283 385,277 394,266 354,253 326,243 337,212 328,209 339,174 347,178 350,168 321,157 305,151 279,218Z"],
- ["benimaclet",262,18,["Benimaclet"],"M190,5 190,5 188,7 192,8 193,6 196,7 197,4 204,6 222,13 227,7 236,16 236,18 245,21 241,31 268,56 284,72 296,83 298,84 302,86 303,82 305,77 309,71 311,67 316,62 327,53 305,44 309,13 298,11 289,10 291,0 280,-1 283,-16 273,-18 261,-19 259,-15 245,-15 245,-14 240,-9 241,-8 233,1 218,-13 226,-20 214,-20 210,-18 205,-14 198,-9 193,-4 191,2Z"],
- ["cabanyal",499,62,["Cabanyal"],"M462,106 456,137 455,150 452,155 450,165 450,171 452,180 451,180 449,195 447,206 445,210 443,216 440,223 438,226 486,235 507,232 566,233 563,223 562,216 559,209 556,197 555,194 554,190 553,185 551,179 550,169 549,164 545,144 544,136 543,130 542,121 541,117 541,104 540,102 540,94 539,85 538,79 537,65 537,58 536,40 536,37 536,28 525,28 520,27 504,27 484,19 481,16 477,11 474,28 470,49 467,71 464,98 463,107Z"]
+ ["old-town",88,122,["Ciutat","Vella"],"M206,147 197,133 187,123 180,118 170,109 166,106 157,99 146,91 142,88 137,84 132,83 123,79 118,78 111,77 106,78 101,80 87,87 65,101 59,105 49,109 44,112 35,115 82,201 87,191 88,193 103,208 107,210 113,212 116,213 127,217 129,217 137,220 143,222 149,223 151,223 153,222 160,215 171,205 179,198 185,191 193,183 197,177 201,175 210,170 217,165 210,154Z"],
+ ["ruzafa",192,247,["Ruzafa &","L'Eixample"],"M259,246 251,228 240,204 238,198 235,193 217,165 210,170 201,175 197,177 193,183 185,191 179,198 171,205 160,215 153,222 151,223 149,223 143,222 137,220 126,262 104,345 145,322 253,264 264,259 262,254Z"],
+ ["pla-del-real",262,182,["El Pla","del Real"],"M298,114 296,113 284,102 268,86 241,61 245,51 236,48 236,46 227,37 222,43 204,36 197,34 196,37 193,36 192,39 188,37 165,84 157,99 166,106 170,109 180,118 187,123 197,133 206,147 210,154 217,165 235,193 238,198 240,204 251,228 259,246 262,254 264,259 272,257 276,254 278,251 279,248 305,181 319,143 310,140 311,137 313,130 313,129 317,118 310,115 303,112 302,116Z"],
+ ["alameda",346,286,["City of Arts","& Sciences"],"M278,251 276,254 272,257 264,259 266,265 269,273 275,283 277,286 282,290 270,295 270,298 274,301 278,305 276,308 257,337 250,347 243,352 244,356 222,390 264,390 324,357 360,370 362,366 369,351 377,353 380,353 386,353 393,352 400,351 402,335 404,323 406,313 385,307 394,296 354,283 326,273 337,242 328,239 339,204 347,208 350,198 321,187 305,181 279,248Z"],
+ ["benimaclet",262,48,["Benimaclet"],"M190,33 188,37 192,39 193,36 196,37 197,34 204,36 222,43 227,37 236,46 236,48 245,51 241,61 268,86 284,102 296,113 298,114 302,116 303,112 305,107 309,101 311,97 316,92 327,83 305,74 309,43 298,41 289,40 291,30 280,29 283,14 273,13 261,11 259,15 245,15 245,16 240,21 241,22 233,31 218,17 227,9 222,4 210,13 205,17 198,21 193,27 191,32Z"],
+ ["cabanyal",499,92,["Cabanyal"],"M462,136 456,168 455,180 452,185 450,195 450,201 452,210 451,210 449,226 447,236 445,240 443,246 440,253 438,256 486,265 507,262 566,263 563,253 562,246 559,239 556,228 555,224 554,220 553,216 551,209 550,199 548,194 545,174 544,166 543,160 542,151 541,147 540,134 540,132 540,124 539,115 538,109 537,95 537,88 536,70 536,68 536,58 525,58 520,58 504,57 484,49 481,46 477,42 474,58 470,79 467,102 464,128 463,137Z"]
 ];
 const area = AREAS.map(([id, x, y, lines, d]) => ({id, d, label: `<text class="ar" x="${x}" y="${y}" text-anchor="middle">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? "1.1em" : 0}">${esc(l)}</tspan>`).join("")}</text>`}));
 const svg = document.getElementById("map");
 svg.innerHTML =
   `<rect width="${W}" height="${H}" fill="var(--land)"/>` +
-  `<polygon points="${pt(coast)} ${W},${H} ${W},0 ${P(39.490,-0.3238)[0]},0" fill="var(--sea)"/>` +
+  `<polygon points="${pt(coast)} ${W},${H} ${W},0 ${P(39.4950,-0.3240)[0]},-60" fill="var(--sea)"/>` +
   area.map(a => `<a href="#${a.id}" tabindex="-1" aria-hidden="true"><path class="area a-${a.id}" d="${a.d}"/></a>`).join("") +
-  `<path d="M-13,119 28,96 57,85 75,75 93,62 110,55 115,55 126,59 141,68 147,71 149,73 184,101 192,110 207,135 211,138 212,142 227,164 252,217 262,247 273,267 290,272 306,280 309,286 316,292 322,293 336,305 338,312 345,318 352,316 360,319 378,323 395,321 398,320 398,315 396,314 385,315 375,314 366,311 357,305 353,304 350,299 313,266 310,265 306,261 297,259 286,252 281,250 280,246 270,227 264,209 259,207 257,205 256,200 258,194 243,160 226,133 223,131 222,128 204,99 184,82 178,78 171,70 161,63 149,52 133,42 110,39 99,43 86,49 50,71 21,83 -19,105 -20,106 -20,121Z" fill="var(--park)"/>` +
+  `<path d="M-12,149 28,126 57,115 76,105 93,92 110,85 115,85 127,89 141,99 147,101 149,103 184,131 192,140 207,165 211,168 212,172 227,194 252,247 262,277 273,297 290,302 306,310 309,316 316,322 322,323 336,335 338,342 345,348 352,346 360,349 378,353 395,351 398,350 398,345 396,344 385,345 375,344 366,341 357,335 353,334 350,329 313,296 310,295 306,291 297,289 286,282 281,280 280,276 270,257 264,239 259,237 257,235 256,230 258,224 243,190 226,163 223,161 222,158 204,129 184,112 178,108 171,100 161,94 149,82 133,72 110,70 99,73 86,79 50,101 21,113 -19,135 -20,136 -20,151Z" fill="var(--park)"/>` +
   `<text x="${P(39.4833,-0.3892)[0]}" y="${P(39.4833,-0.3892)[1]}" fill="var(--mute)" text-anchor="middle">Turia gardens</text>` +
   `<text x="${P(39.4770,-0.3183)[0]}" y="${P(39.4770,-0.3183)[1]}" fill="var(--blue)" text-anchor="end" transform="rotate(-90 ${P(39.4770,-0.3183).join(" ")})">Mediterranean</text>` +
   area.map(a => a.label).join("") +
