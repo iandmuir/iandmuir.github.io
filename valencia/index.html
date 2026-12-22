@@ -80,10 +80,10 @@ nav.scroll,.pdf{display:none!important}
 .hero h1{font-size:40px}.hero p{font-size:14px}.hero .ck{font-size:11px;margin:10px 0 24px}
 main,.extras{padding-left:.55in;padding-right:.55in}
 .turia{padding:12px 16px;margin:16px 0 0}.turia h2{font-size:18px}
-section{padding-top:14px}section>h2{font-size:22px}
-section>h2,section>.sub,h3{break-after:avoid}#benimaclet{break-before:page}
+section{padding-top:8px}section>h2{font-size:22px}
+section>h2,section>.sub,h3{break-after:avoid}
 .cols{display:block;columns:2;column-gap:28px}.cols:not(:has(li+li,div+div)){columns:auto;max-width:48%}.cols>div{padding-top:1px}
-h3{font-size:12.5px;margin:10px 0 2px}
+h3{font-size:12.5px;margin:7px 0 1px}
 li{padding:5px 0;break-inside:avoid}li .tip{font-size:11px}li .chk{font-size:10px}
 .extras,.turia,section{break-inside:avoid}
 .extras{margin-top:20px;padding-bottom:20px}.bye{font-size:18px;margin-top:16px}
@@ -96,7 +96,7 @@ footer{padding:12px .55in;font-size:10.5px}}
 <h1>Ian's Valencia</h1>
 <p>Favorite haunts from my time living in the city. Eat, drink, and wander well.</p>
 <p class="ck">Details last checked fall 2026. Tap any name to open it in Google Maps; the numbers match the map.</p>
-<a class="pdf" href="ians-valencia.pdf?v=20261222g" download="Ians-Valencia.pdf">Download as PDF</a>
+<a class="pdf" href="ians-valencia.pdf?v=20261222h" download="Ians-Valencia.pdf">Download as PDF</a>
 </div>
 <div class="map" aria-label="Schematic map of central Valencia with numbered pins"><svg id="map" viewBox="0 0 600 340" role="img"></svg></div>
 </div></header>
@@ -159,13 +159,15 @@ const S = [
   ["Beaches", [
    ["Malvarrosa","the classic city beach; go for a swim, then a long paella lunch on the promenade","",39.4785,-0.3245,"https://www.google.com/maps/search/?api=1&query=Playa+de+la+Malvarrosa+Valencia"]]],
   ["Food & drinks", [
+   ["La Pepica","beachfront classic and a one-time Hemingway favorite; the paella isn't as good as at Yuso or Flor de València, but it's perfectly good if you want to eat near the beach","Open daily for lunch and dinner; €30 minimum per person.",39.4634,-0.3235,"https://maps.google.com/?cid=17890279328114081318",0,"https://www.covermanager.com/reservation/module_restaurant/restaurante-lapepica/english"],
    ["Mercader Cabanyal","great food hall in a beautifully restored barrel factory; lots of choice, ideal before or after the beach","Open daily.",39.4696,-0.3341,"https://maps.google.com/?cid=8573712221011967978"],
    ["Mercabanyal","lively open-air food hall a stone's throw from the beach; grab a bit of everything and a drink","Evenings only Mon–Thu; from noon Fri–Sun.",39.4721,-0.3257,"https://maps.google.com/?cid=17736078642580819922",1],
    ["Madre","Latin-inspired sharing plates and cocktails on a lovely terrace, right by Mercabanyal; turns into more of a club as the night goes on","Evenings only Mon–Thu; from noon Fri–Sun.",39.4723,-0.3259,"https://maps.google.com/?cid=14382268382365515230"],
    ["Fets","neighborhood spot for tapas and sharing plates; whatever you order, save room for the fabulous Basque cheesecake","Check the hours before you go; some days it's dinner only.",39.4672,-0.3307,"https://maps.google.com/?cid=3266165875152165359"],
    ["La Fábrica de Hielo","1920s ice factory turned arty hangout near the beach; live jazz, flea markets, and cold beers","Check its listings before you go.",39.4697,-0.3250,"https://maps.google.com/?cid=14567871498706068732",1]]]]}
 ];
-const X = {id:"extras", name:"Extras!", sub:"Worth leaving the city for", groups:[["Day trips", [
+const X = {id:"extras", name:"Extras!", sub:"Worth leaving the center for", groups:[["Farther afield", [
+ ["Bioparc Valencia","we like this one; the animal enclosures are more like natural habitats, which makes it much nicer than the average zoo","At the Cabecera Park end of the Turia. Opens 10 AM; prices vary by date.",0,0,"https://www.google.com/maps/search/?api=1&query=Bioparc+Valencia"],
  ["La Albufera","peaceful lagoon and wetland reserve; spot birds at the Racó de l'Olla center, then catch a sunset boat ride from El Palmar","The center is open 9 AM–2 PM only. Bus 24 or 25 from the city, about 20 minutes.",0,0,"https://maps.google.com/?cid=4425380577350111516"],
  ["Castell de Xàtiva","massive hilltop double fortress with sweeping views; Star Wars fans will recognize it from Andor season 2","C2 train from Estació del Nord, about 40–60 minutes. Closed Mondays; buy tickets online.",0,0,"https://maps.google.com/?cid=6612490457947618006"]]]]};
 
@@ -177,7 +179,7 @@ const sec = (s, extra) => `<section id="${s.id}"><h2>${esc(s.name)}</h2><p class
 }).join("")}</ul></div>`).join("")}</div></section>`;
 document.getElementById("secs").innerHTML = S.map(s => sec(s)).join("");
 document.getElementById("extras").innerHTML = sec(X, true) + `<p class="bye">Bon viatge — and order the agua de València. 🍊</p>`;
-document.getElementById("nav").innerHTML = S.concat(X).map(s => `<a href="#${s.id}">${esc(s.id === "extras" ? "Day trips" : s.name)}</a>`).join("");
+document.getElementById("nav").innerHTML = S.concat(X).map(s => `<a href="#${s.id}">${esc(s.id === "extras" ? "Extras" : s.name)}</a>`).join("");
 
 // Schematic map: equirectangular projection of central Valencia.
 const W = 600, H = 340, lo0 = -0.395, lo1 = -0.315, la0 = 39.452, la1 = 39.487;
@@ -186,7 +188,7 @@ const sx = W / ((lo1 - lo0) * k), sy = H / (la1 - la0), sc = Math.min(sx, sy);
 const ox = (W - (lo1 - lo0) * k * sc) / 2;
 const P = (la, lo) => [ox + (lo - lo0) * k * sc, (la1 - la) * sc];
 const pt = a => a.map(([la, lo]) => P(la, lo).map(v => v.toFixed(1)).join(",")).join(" ");
-const coast = [[39.490,-0.3235],[39.478,-0.3238],[39.470,-0.3243],[39.463,-0.3262],[39.455,-0.3290],[39.448,-0.3320]];
+const coast = [[39.49,-0.3238],[39.483,-0.3235],[39.479,-0.3232],[39.475,-0.3228],[39.471,-0.322],[39.467,-0.321],[39.463,-0.319],[39.4618,-0.3232],[39.458,-0.325],[39.453,-0.3255],[39.448,-0.3255]];
 pins.forEach(p => { [p.x, p.y] = P(p.la, p.lo); });
 // Nudge crowded pins apart so every number stays readable.
 for (let t = 0; t < 60; t++) pins.forEach((a, i) => pins.slice(i + 1).forEach(b => {
@@ -200,17 +202,17 @@ const AREAS = [
  ["pla-del-real",262,152,["El Pla","del Real"],"M298,84 296,83 284,72 268,56 241,31 245,21 236,18 236,16 227,7 222,13 204,6 197,4 196,7 193,6 192,8 188,7 165,54 157,69 166,76 170,79 180,88 187,93 197,103 206,116 210,124 217,135 235,163 237,168 240,174 251,198 259,216 262,224 264,229 272,227 276,224 278,221 279,218 305,151 319,113 310,110 311,106 313,100 313,99 317,88 310,85 303,82 302,86Z"],
  ["alameda",346,256,["City of Arts","& Sciences"],"M278,221 276,224 272,227 264,229 266,235 269,243 275,253 277,256 282,260 270,265 270,268 274,271 278,275 276,278 257,307 250,317 243,322 244,326 222,360 264,360 324,327 360,340 362,336 369,321 377,323 380,323 386,323 393,322 400,321 402,305 404,293 406,283 385,277 394,266 354,253 326,243 337,212 328,209 339,174 347,178 350,168 321,157 305,151 279,218Z"],
  ["benimaclet",262,18,["Benimaclet"],"M190,5 190,5 188,7 192,8 193,6 196,7 197,4 204,6 222,13 227,7 236,16 236,18 245,21 241,31 268,56 284,72 296,83 298,84 302,86 303,82 305,77 309,71 311,67 316,62 327,53 305,44 309,13 298,11 289,10 291,0 280,-1 283,-16 273,-18 261,-19 259,-15 245,-15 245,-14 240,-9 241,-8 233,1 218,-13 226,-20 214,-20 210,-18 205,-14 198,-9 193,-4 191,2Z"],
- ["cabanyal",499,62,["Cabanyal"],"M462,106 456,137 455,150 452,155 450,165 450,171 452,180 451,180 449,195 447,206 445,210 443,216 440,223 438,226 486,235 507,232 516,232 530,165 534,87 535,28 525,28 520,27 504,27 484,19 481,16 477,11 474,28 470,49 467,71 464,98 463,107Z"]
+ ["cabanyal",499,62,["Cabanyal"],"M462,106 456,137 455,150 452,155 450,165 450,171 452,180 451,180 449,195 447,206 445,210 443,216 440,223 438,226 486,235 507,232 566,233 563,223 562,216 559,209 556,197 555,194 554,190 553,185 551,179 550,169 549,164 545,144 544,136 543,130 542,121 541,117 541,104 540,102 540,94 539,85 538,79 537,65 537,58 536,40 536,37 536,28 525,28 520,27 504,27 484,19 481,16 477,11 474,28 470,49 467,71 464,98 463,107Z"]
 ];
 const area = AREAS.map(([id, x, y, lines, d]) => ({id, d, label: `<text class="ar" x="${x}" y="${y}" text-anchor="middle">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? "1.1em" : 0}">${esc(l)}</tspan>`).join("")}</text>`}));
 const svg = document.getElementById("map");
 svg.innerHTML =
   `<rect width="${W}" height="${H}" fill="var(--land)"/>` +
-  `<polygon points="${pt(coast)} ${W},${H} ${W},0 ${P(39.490,-0.3235)[0]},0" fill="var(--sea)"/>` +
+  `<polygon points="${pt(coast)} ${W},${H} ${W},0 ${P(39.490,-0.3238)[0]},0" fill="var(--sea)"/>` +
   area.map(a => `<a href="#${a.id}" tabindex="-1" aria-hidden="true"><path class="area a-${a.id}" d="${a.d}"/></a>`).join("") +
   `<path d="M-13,119 28,96 57,85 75,75 93,62 110,55 115,55 126,59 141,68 147,71 149,73 184,101 192,110 207,135 211,138 212,142 227,164 252,217 262,247 273,267 290,272 306,280 309,286 316,292 322,293 336,305 338,312 345,318 352,316 360,319 378,323 395,321 398,320 398,315 396,314 385,315 375,314 366,311 357,305 353,304 350,299 313,266 310,265 306,261 297,259 286,252 281,250 280,246 270,227 264,209 259,207 257,205 256,200 258,194 243,160 226,133 223,131 222,128 204,99 184,82 178,78 171,70 161,63 149,52 133,42 110,39 99,43 86,49 50,71 21,83 -19,105 -20,106 -20,121Z" fill="var(--park)"/>` +
   `<text x="${P(39.4833,-0.3892)[0]}" y="${P(39.4833,-0.3892)[1]}" fill="var(--mute)" text-anchor="middle">Turia gardens</text>` +
-  `<text x="${P(39.4600,-0.3215)[0]}" y="${P(39.4600,-0.3215)[1]}" fill="var(--blue)" text-anchor="end" transform="rotate(-80 ${P(39.4600,-0.3215).join(" ")})">Mediterranean</text>` +
+  `<text x="${P(39.4770,-0.3183)[0]}" y="${P(39.4770,-0.3183)[1]}" fill="var(--blue)" text-anchor="end" transform="rotate(-90 ${P(39.4770,-0.3183).join(" ")})">Mediterranean</text>` +
   area.map(a => a.label).join("") +
   pins.map(p => { const {x, y} = p; return `<a href="#${p.id}" aria-label="${esc(p.nm)}"><title>${esc(p.nm)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5" fill="var(--or)" stroke="var(--land)" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="#fff">${p.k}</text></a>`; }).join("");
 }
