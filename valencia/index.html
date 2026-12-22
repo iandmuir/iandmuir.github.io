@@ -34,6 +34,9 @@ html{scroll-padding-top:72px}
 .map{background:var(--sea);border-radius:14px 14px 0 0;overflow:hidden}
 .map svg{display:block;width:100%;height:auto}
 .map text{font:600 10px Inter,sans-serif}
+.map .area{stroke:var(--land);stroke-width:2;stroke-linejoin:round}.map a:hover .area{filter:brightness(.96)}
+.a-old-town{fill:light-dark(#f7d3a6,#5a3f22)}.a-ruzafa{fill:light-dark(#f6c9c4,#5b3535)}.a-pla-del-real{fill:light-dark(#dcd3ee,#40385c)}.a-alameda{fill:light-dark(#f5e2a0,#544a20)}.a-benimaclet{fill:light-dark(#c5e0de,#25494a)}.a-cabanyal{fill:light-dark(#f3cfe0,#55324a)}
+.map .ar{font-size:11px;font-weight:600;fill:var(--ink);pointer-events:none;paint-order:stroke}
 .map a:focus-visible circle{stroke:var(--tile);stroke-width:4}
 nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--blue);position:sticky;top:0;z-index:5;scrollbar-width:none}
 nav.scroll a{flex:none;color:light-dark(#fff,#0f1a24);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.35)}
@@ -93,7 +96,7 @@ footer{padding:12px .55in;font-size:10.5px}}
 <h1>Ian's Valencia</h1>
 <p>Favorite haunts from my time living in the city. Eat, drink, and wander well.</p>
 <p class="ck">Details last checked fall 2026. Tap any name to open it in Google Maps; the numbers match the map.</p>
-<a class="pdf" href="ians-valencia.pdf?v=20261222d" download="Ians-Valencia.pdf">Download as PDF</a>
+<a class="pdf" href="ians-valencia.pdf?v=20261222e" download="Ians-Valencia.pdf">Download as PDF</a>
 </div>
 <div class="map" aria-label="Schematic map of central Valencia with numbered pins"><svg id="map" viewBox="0 0 600 340" role="img"></svg></div>
 </div></header>
@@ -106,7 +109,7 @@ footer{padding:12px .55in;font-size:10.5px}}
 <div id="secs"></div>
 </main>
 <div class="extras"><div class="wrap" id="extras"></div></div>
-<footer>Opening hours and prices change, so check anything time-sensitive before you go.</footer>
+<footer>Opening hours and prices change, so check anything time-sensitive before you go. Map areas follow neighborhood borders loosely; data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</footer>
 <script>
 {
 const S = [
@@ -181,7 +184,6 @@ const sx = W / ((lo1 - lo0) * k), sy = H / (la1 - la0), sc = Math.min(sx, sy);
 const ox = (W - (lo1 - lo0) * k * sc) / 2;
 const P = (la, lo) => [ox + (lo - lo0) * k * sc, (la1 - la) * sc];
 const pt = a => a.map(([la, lo]) => P(la, lo).map(v => v.toFixed(1)).join(",")).join(" ");
-const turia = [[39.4749,-0.4079],[39.4770,-0.3990],[39.4790,-0.3900],[39.4800,-0.3840],[39.4798,-0.3770],[39.4785,-0.3715],[39.4760,-0.3675],[39.4725,-0.3655],[39.4680,-0.3635],[39.4630,-0.3600],[39.4580,-0.3555],[39.4530,-0.3500]];
 const coast = [[39.490,-0.3235],[39.478,-0.3238],[39.470,-0.3243],[39.463,-0.3262],[39.455,-0.3290],[39.448,-0.3320]];
 pins.forEach(p => { [p.x, p.y] = P(p.la, p.lo); });
 // Nudge crowded pins apart so every number stays readable.
@@ -189,13 +191,25 @@ for (let t = 0; t < 60; t++) pins.forEach((a, i) => pins.slice(i + 1).forEach(b 
   const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, m = (19 - d) / 2;
   if (m > 0) { a.x -= dx / d * m; a.y -= dy / d * m; b.x += dx / d * m; b.y += dy / d * m; }
 }));
+// Section areas, simplified from OpenStreetMap neighborhood borders: [id, label x, label y, label lines, outline].
+const AREAS = [
+ ["old-town",88,92,["Ciutat","Vella"],"M206,116 197,103 187,93 180,88 170,79 166,76 157,69 146,61 142,58 137,54 132,53 123,49 118,48 111,47 106,48 101,50 87,57 65,71 58,75 49,79 44,82 34,85 82,171 87,161 88,163 103,178 107,180 113,182 116,183 127,187 129,187 137,189 143,192 149,193 151,193 153,192 160,185 171,175 179,168 185,161 193,153 197,147 201,145 210,140 217,135 210,124Z"],
+ ["ruzafa",186,236,["Ruzafa &","L'Eixample"],"M259,216 251,198 240,174 237,168 235,163 217,135 210,140 201,145 197,147 193,153 185,161 179,168 171,175 160,185 153,192 151,193 149,193 143,192 137,189 126,232 104,315 145,292 253,234 264,229 262,224Z"],
+ ["pla-del-real",262,152,["El Pla","del Real"],"M298,84 296,83 284,72 268,56 241,31 245,21 236,18 236,16 227,7 222,13 204,6 197,4 196,7 193,6 192,8 188,7 165,54 157,69 166,76 170,79 180,88 187,93 197,103 206,116 210,124 217,135 235,163 237,168 240,174 251,198 259,216 262,224 264,229 272,227 276,224 278,221 279,218 305,151 319,113 310,110 311,106 313,100 313,99 317,88 310,85 303,82 302,86Z"],
+ ["alameda",346,256,["City of Arts","& Sciences"],"M278,221 276,224 272,227 264,229 266,235 269,243 275,253 277,256 282,260 270,265 270,268 274,271 278,275 276,278 257,307 250,317 243,322 244,326 222,360 264,360 324,327 360,340 362,336 369,321 377,323 380,323 386,323 393,322 400,321 402,305 404,293 406,283 385,277 394,266 354,253 326,243 337,212 328,209 339,174 347,178 350,168 321,157 305,151 279,218Z"],
+ ["benimaclet",262,18,["Benimaclet"],"M190,5 190,5 188,7 192,8 193,6 196,7 197,4 204,6 222,13 227,7 236,16 236,18 245,21 241,31 268,56 284,72 296,83 298,84 302,86 303,82 305,77 309,71 311,67 316,62 327,53 305,44 309,13 298,11 289,10 291,0 280,-1 283,-16 273,-18 261,-19 259,-15 245,-15 245,-14 240,-9 241,-8 233,1 218,-13 226,-20 214,-20 210,-18 205,-14 198,-9 193,-4 191,2Z"],
+ ["cabanyal",499,62,["Cabanyal"],"M462,106 456,137 455,150 452,155 450,165 450,171 452,180 451,180 449,195 447,206 445,210 443,216 440,223 438,226 486,235 507,232 516,232 530,165 534,87 535,28 525,28 520,27 504,27 484,19 481,16 477,11 474,28 470,49 467,71 464,98 463,107Z"]
+];
+const area = AREAS.map(([id, x, y, lines, d]) => ({id, d, label: `<text class="ar" x="${x}" y="${y}" text-anchor="middle">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? "1.1em" : 0}">${esc(l)}</tspan>`).join("")}</text>`}));
 const svg = document.getElementById("map");
 svg.innerHTML =
   `<rect width="${W}" height="${H}" fill="var(--land)"/>` +
   `<polygon points="${pt(coast)} ${W},${H} ${W},0 ${P(39.490,-0.3235)[0]},0" fill="var(--sea)"/>` +
-  `<polyline points="${pt(turia)}" fill="none" stroke="var(--park)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>` +
-  `<text x="${P(39.4822,-0.3850)[0]}" y="${P(39.4822,-0.3850)[1]}" fill="var(--mute)" text-anchor="middle">Turia gardens</text>` +
+  area.map(a => `<a href="#${a.id}" tabindex="-1" aria-hidden="true"><path class="area a-${a.id}" d="${a.d}"/></a>`).join("") +
+  `<path d="M-13,119 28,96 57,85 75,75 93,62 110,55 115,55 126,59 141,68 147,71 149,73 184,101 192,110 207,135 211,138 212,142 227,164 252,217 262,247 273,267 290,272 306,280 309,286 316,292 322,293 336,305 338,312 345,318 352,316 360,319 378,323 395,321 398,320 398,315 396,314 385,315 375,314 366,311 357,305 353,304 350,299 313,266 310,265 306,261 297,259 286,252 281,250 280,246 270,227 264,209 259,207 257,205 256,200 258,194 243,160 226,133 223,131 222,128 204,99 184,82 178,78 171,70 161,63 149,52 133,42 110,39 99,43 86,49 50,71 21,83 -19,105 -20,106 -20,121Z" fill="var(--park)"/>` +
+  `<text x="${P(39.4833,-0.3892)[0]}" y="${P(39.4833,-0.3892)[1]}" fill="var(--mute)" text-anchor="middle">Turia gardens</text>` +
   `<text x="${P(39.4600,-0.3215)[0]}" y="${P(39.4600,-0.3215)[1]}" fill="var(--blue)" text-anchor="end" transform="rotate(-80 ${P(39.4600,-0.3215).join(" ")})">Mediterranean</text>` +
+  area.map(a => a.label).join("") +
   pins.map(p => { const {x, y} = p; return `<a href="#${p.id}" aria-label="${esc(p.nm)}"><title>${esc(p.nm)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5" fill="var(--or)" stroke="var(--land)" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="#fff">${p.k}</text></a>`; }).join("");
 }
 </script>
