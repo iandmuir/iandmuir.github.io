@@ -81,8 +81,8 @@ nav.scroll,.pdf{display:none!important}
 main,.extras{padding-left:.55in;padding-right:.55in}
 .turia{padding:12px 16px;margin:16px 0 0}.turia h2{font-size:18px}
 section{padding-top:14px}section>h2{font-size:22px}
-section>h2,section>.sub,h3{break-after:avoid}
-.cols{display:block;columns:2;column-gap:28px}.cols>div{padding-top:1px}
+section>h2,section>.sub,h3{break-after:avoid}#benimaclet{break-before:page}
+.cols{display:block;columns:2;column-gap:28px}.cols:not(:has(li+li,div+div)){columns:auto;max-width:48%}.cols>div{padding-top:1px}
 h3{font-size:12.5px;margin:10px 0 2px}
 li{padding:5px 0;break-inside:avoid}li .tip{font-size:11px}li .chk{font-size:10px}
 .extras,.turia,section{break-inside:avoid}
@@ -96,7 +96,7 @@ footer{padding:12px .55in;font-size:10.5px}}
 <h1>Ian's Valencia</h1>
 <p>Favorite haunts from my time living in the city. Eat, drink, and wander well.</p>
 <p class="ck">Details last checked fall 2026. Tap any name to open it in Google Maps; the numbers match the map.</p>
-<a class="pdf" href="ians-valencia.pdf?v=20261222e" download="Ians-Valencia.pdf">Download as PDF</a>
+<a class="pdf" href="ians-valencia.pdf?v=20261222f" download="Ians-Valencia.pdf">Download as PDF</a>
 </div>
 <div class="map" aria-label="Schematic map of central Valencia with numbered pins"><svg id="map" viewBox="0 0 600 340" role="img"></svg></div>
 </div></header>
@@ -133,6 +133,8 @@ const S = [
    ["Parc Central","cool new park on old railway land, with fountains, themed gardens, restored rail warehouses, and a play area for kids; easy to pair with coffee or lunch in Ruzafa","Free. Opens 8 AM; closes 7 PM in fall and winter, 9 PM in spring and summer.",39.4576,-0.3785,"https://www.google.com/maps/search/?api=1&query=Parc+Central+Valencia"]]],
   ["Markets", [
    ["Mercado de Colón","gorgeous Modernista market hall turned into cafés and bars; perfect for drinks on the terrace","Open late, until 2 AM (3 AM on Fridays and Saturdays).",39.4690,-0.3684,"https://maps.google.com/?cid=17317955146019029535"]]],
+  ["Food", [
+   ["Chick Shack","really good fried chicken, including the sandwiches","Open from 12:30 PM straight through to midnight. Closed Tuesdays.",39.4607,-0.3729,"https://www.google.com/maps/search/?api=1&query=Chick+Shack+Carrer+de+Cadis+Valencia",0,"https://chickshack.es/es/reservas"]]],
   ["Coffee", [
    ["Bluebell Coffee Roasters","Valencia's specialty-coffee pioneer; excellent filter coffee and brunch","",39.4619,-0.3758,"https://maps.google.com/?cid=13958552449102137194"],
    ["East Crema Coffee","sleek, minimalist specialty coffee; stick to the filter coffee rather than the food","",39.4704,-0.3676,"https://maps.google.com/?cid=12120935592092373122"]]],
@@ -194,7 +196,7 @@ for (let t = 0; t < 60; t++) pins.forEach((a, i) => pins.slice(i + 1).forEach(b 
 // Section areas, simplified from OpenStreetMap neighborhood borders: [id, label x, label y, label lines, outline].
 const AREAS = [
  ["old-town",88,92,["Ciutat","Vella"],"M206,116 197,103 187,93 180,88 170,79 166,76 157,69 146,61 142,58 137,54 132,53 123,49 118,48 111,47 106,48 101,50 87,57 65,71 58,75 49,79 44,82 34,85 82,171 87,161 88,163 103,178 107,180 113,182 116,183 127,187 129,187 137,189 143,192 149,193 151,193 153,192 160,185 171,175 179,168 185,161 193,153 197,147 201,145 210,140 217,135 210,124Z"],
- ["ruzafa",186,236,["Ruzafa &","L'Eixample"],"M259,216 251,198 240,174 237,168 235,163 217,135 210,140 201,145 197,147 193,153 185,161 179,168 171,175 160,185 153,192 151,193 149,193 143,192 137,189 126,232 104,315 145,292 253,234 264,229 262,224Z"],
+ ["ruzafa",192,217,["Ruzafa &","L'Eixample"],"M259,216 251,198 240,174 237,168 235,163 217,135 210,140 201,145 197,147 193,153 185,161 179,168 171,175 160,185 153,192 151,193 149,193 143,192 137,189 126,232 104,315 145,292 253,234 264,229 262,224Z"],
  ["pla-del-real",262,152,["El Pla","del Real"],"M298,84 296,83 284,72 268,56 241,31 245,21 236,18 236,16 227,7 222,13 204,6 197,4 196,7 193,6 192,8 188,7 165,54 157,69 166,76 170,79 180,88 187,93 197,103 206,116 210,124 217,135 235,163 237,168 240,174 251,198 259,216 262,224 264,229 272,227 276,224 278,221 279,218 305,151 319,113 310,110 311,106 313,100 313,99 317,88 310,85 303,82 302,86Z"],
  ["alameda",346,256,["City of Arts","& Sciences"],"M278,221 276,224 272,227 264,229 266,235 269,243 275,253 277,256 282,260 270,265 270,268 274,271 278,275 276,278 257,307 250,317 243,322 244,326 222,360 264,360 324,327 360,340 362,336 369,321 377,323 380,323 386,323 393,322 400,321 402,305 404,293 406,283 385,277 394,266 354,253 326,243 337,212 328,209 339,174 347,178 350,168 321,157 305,151 279,218Z"],
  ["benimaclet",262,18,["Benimaclet"],"M190,5 190,5 188,7 192,8 193,6 196,7 197,4 204,6 222,13 227,7 236,16 236,18 245,21 241,31 268,56 284,72 296,83 298,84 302,86 303,82 305,77 309,71 311,67 316,62 327,53 305,44 309,13 298,11 289,10 291,0 280,-1 283,-16 273,-18 261,-19 259,-15 245,-15 245,-14 240,-9 241,-8 233,1 218,-13 226,-20 214,-20 210,-18 205,-14 198,-9 193,-4 191,2Z"],
