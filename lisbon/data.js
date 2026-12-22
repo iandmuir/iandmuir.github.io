@@ -21,7 +21,7 @@ sections: [
    ["Cafeh Tehran","charming Iranian restaurant on Praça das Flores; the owner reminds me of Amélie Poulain","",38.71517,-9.15193],
    ["Seagull Method","a delicious and creative brunch spot","",38.71467,-9.14995,"Seagull Method Cafe"]]],
   ["Coffee", [
-   ["Seagull Method","as above; the coffee is just as good as the brunch","",0,0,"Seagull Method Cafe",0,"","Seagull Method"],
+   ["Seagull Method","the coffee is just as good as the brunch","",0,0,"Seagull Method Cafe",0,"","Seagull Method"],
    ["Neighbourhood","coffee shop owned by friendly Australians","Two locations: Santos and Graça.",[[38.70857,-9.15162],[38.71825,-9.12976]],0,"Neighbourhood Café"]]],
   ["Gelato", [
    ["Nannarella","probably the most popular gelato in Lisbon; made by Italians","",38.71416,-9.15317],

@@ -27,14 +27,16 @@ for data in sorted(ROOT.glob("*/data.js")):
     new = re.sub(r"\?v=\w+", f"?v={v}", re.sub(r'GUIDE_VERSION = "\w+"', f'GUIDE_VERSION = "{v}"', html))
     if new != html or not pdf.exists():
         page.write_text(new, encoding="utf-8", newline="\n")
-        pdf.unlink(missing_ok=True)
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
-            subprocess.run([browser, "--headless", "--disable-gpu", f"--user-data-dir={prof}", "--no-pdf-header-footer",
-                            "--virtual-time-budget=8000", f"--print-to-pdf={pdf}", page.as_uri()], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            fresh = Path(tmp) / "new.pdf"
+            subprocess.run([browser, "--headless", "--disable-gpu", f"--user-data-dir={Path(tmp) / 'profile'}", "--no-pdf-header-footer",
+                            "--virtual-time-budget=8000", f"--print-to-pdf={fresh}", page.as_uri()], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
             for _ in range(40):
-                if pdf.exists() and pdf.stat().st_size: break
+                if fresh.exists() and fresh.stat().st_size: break
                 time.sleep(.5)
-        assert pdf.exists() and pdf.stat().st_size, f"No PDF for {city.name}"
+            assert fresh.exists() and fresh.stat().st_size, f"No PDF for {city.name}"
+            time.sleep(1)
+            shutil.copyfile(fresh, pdf)
         print(f"{city.name}: updated to {v}")
     else:
         print(f"{city.name}: already up to date")
