@@ -12,11 +12,11 @@ sections: [
   ["Drinks", [
    [[["Pavilhão Chinês"],["Foxtrot","Foxtrot bar"],["Procópio","Procópio bar"]],"a trio of Lisbon classics with super funky décor and great atmosphere","",[[38.71580,-9.14676],[38.71392,-9.15188],[38.72184,-9.15509]]],
    ["Gin Lovers","housed inside a really cool old Moorish-style palace, the Embaixada","",38.71688,-9.14831,"Gin Lovers Príncipe Real"],
-   ["Quiosque Príncipe Real","weeknight happy hour with the locals, if the weather is good","",38.71624,-9.14788],
+   ["Quiosque Oliveira","weeknight happy hour with the locals, if the weather is good","",38.71624,-9.14788],
    ["Lost In","drinks with a great view from a colorful, India-inspired terrace","",38.71587,-9.14630,"Lost In Esplanada Bar"]]],
   ["Food", [
    ["A Cevicheria","amazing ceviche, but no reservations and typically long waits","",38.71596,-9.14750],
-   ["Atalho Real","fantastic steaks and burgers in the same old palace as Gin Lovers","",38.71695,-9.14821],
+   ["Atalho Real","fantastic steaks and burgers","",38.71785,-9.15153],
    ["Frangasqueira Nacional","take-away piri-piri chicken that is mouth-watering and cheap","",38.71669,-9.15054],
    ["Cafeh Tehran","charming Iranian restaurant on Praça das Flores; the owner reminds me of Amélie Poulain","",38.71517,-9.15193],
    ["Seagull Method","a delicious and creative brunch spot","",38.71467,-9.14995,"Seagull Method Cafe"]]],
@@ -85,7 +85,7 @@ sections: [
    ["Churrasqueira da Paz","amazing tasca with super fresh fish and meat; cheap, but cash only!","",38.71237,-9.15179],
    ["Time Out Market","lunch or dinner in the Mercado da Ribeira food court, with outposts of some of the most popular local restaurants, including a bunch from Michelin-starred chefs","",38.70709,-9.14590],
    ["Fumeiro de Santa Catarina","great Portuguese small plates, all of which are smoked","",38.70991,-9.14918],
-   [[["Fauna & Flora","Fauna & Flora Santos"],["The Mill","The Mill cafe"],["Dear Breakfast","Dear Breakfast Rua das Gaivotas"]],"the brunch circuit","",[[38.70855,-9.15379],[38.71078,-9.14978],[38.70965,-9.15128]]]]],
+   [[["The Mill","The Mill cafe"],["Dear Breakfast","Dear Breakfast Rua das Gaivotas"]],"the brunch circuit","",[[38.71078,-9.14978],[38.70965,-9.15128]]]]],
   ["Clubbing", [
    [[["Tokyo","Tokyo Lisboa Cais do Gás"],["Jamaica","Jamaica Cais do Gás"]],"legendary clubs (Jamaica for 80s music), now in riverfront warehouses just behind Cais do Sodré station","",[[38.70525,-9.14678]]]]]]},
  {id:"mouraria", name:"Mouraria & Martim Moniz", sub:"Classic, gentrifying neighborhood just northeast of downtown", groups:[
@@ -107,7 +107,6 @@ sections: [
 ],
 extras: {id:"extras", name:"Extras!", sub:"Worth leaving the center for", groups:[["Farther afield", [
  ["Sintra","highly recommended day trip; the Quinta da Regaleira is particularly delightful, and the Moorish castle has fantastic views and is surprisingly verdant; the Pena Palace is quirky but, in my opinion, not all that memorable","",0,0,"https://www.google.com/maps/search/?api=1&query=Quinta+da+Regaleira+Sintra"],
- ["Panorâmico de Monsanto","catch an Uber up for 360-degree views of the city from an abandoned restaurant","Check the hours before you go."],
  ["Cascais & Estoril","lovely little seaside towns worth visiting","",0,0,"https://www.google.com/maps/search/?api=1&query=Cascais+Portugal"],
  [[["Museu dos Coches","Museu Nacional dos Coches"],["Museu de Arte Antiga","Museu Nacional de Arte Antiga"]],"more museums, if you have time"]]]]},
 gone: "Gone but not forgotten: Season, Rio Maravilha, Pistola y Corazón, and Musicbox, whose team now runs Casa Capitão in Beato.",
