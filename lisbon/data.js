@@ -90,7 +90,6 @@ sections: [
    [[["Tokyo","Tokyo Lisboa Cais do Gás"],["Jamaica","Jamaica Cais do Gás"]],"legendary clubs (Jamaica for 80s music), now in riverfront warehouses just behind Cais do Sodré station","",[[38.70525,-9.14678]]]]]]},
  {id:"mouraria", name:"Mouraria & Martim Moniz", sub:"Classic, gentrifying neighborhood just northeast of downtown", groups:[
   ["Drinks", [
-   ["Casa Independente","one of the funkiest bars in Lisbon","",38.72084,-9.13465,"Casa Independente","closing at the end of 2026"],
    ["Topo","great rooftop bar atop the Martim Moniz shopping center","",38.71684,-9.13653,"Topo Martim Moniz"]]],
   ["Food", [
    ["Cervejaria Ramiro","best seafood restaurant in town, but prepare to queue!","",38.72020,-9.13571]]]]},
