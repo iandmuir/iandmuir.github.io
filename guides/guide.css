@@ -18,8 +18,9 @@ html{scroll-padding-top:72px}
 .hero .ck{font-size:16px;margin:14px 0 18px;max-width:46ch}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
 .mapbtn{display:none;font:600 16px Inter,sans-serif;background:#fff;color:var(--btn);border:0;padding:12px 18px;border-radius:8px;cursor:pointer}
-.pdf{display:inline-block;background:#fff;color:var(--btn);font-weight:600;text-decoration:none;padding:11px 18px;border-radius:8px}
-.pdf:hover{background:var(--btnHover)}.pdf:focus-visible{outline:3px solid #0f3b5f;outline-offset:2px}
+.save,.pdf{display:inline-block;background:#fff;color:var(--btn);font-weight:600;text-decoration:none;padding:11px 18px;border-radius:8px}
+.save~*{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}.save~.pdf:hover,.save~.mapbtn:hover{background:rgba(255,255,255,.15)}
+.save:hover,.pdf:hover{background:var(--btnHover)}.save:focus-visible,.pdf:focus-visible{outline:3px solid #0f3b5f;outline-offset:2px}
 .map{background:var(--sea);border-radius:14px 14px 0 0;overflow:hidden}
 .map svg{display:block;width:100%;height:auto}
 .map .inset{fill:none;stroke:var(--mute);stroke-width:1}

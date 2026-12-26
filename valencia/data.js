@@ -2,6 +2,7 @@
 // Place: [name, text, tip, lat, lon, link, "check it's open" flag, booking link]
 window.GUIDE = {
 title: "Ian's Valencia", city: "Valencia", pdf: "ians-valencia.pdf",
+list: "https://maps.app.goo.gl/1NfoM8p7u9kjTE877",
 intro: "Favorite haunts from my time living in the city. Eat, drink, and wander well.",
 checked: "Details last checked fall 2026.",
 highlight: {title: "Don't miss: the Turia", text: "The city rerouted its river after a 1957 flood and turned the old riverbed into a 9 km ribbon of park. Rent a bike (or grab a Valenbisi) and ride it end to end, from Cabecera Park to the City of Arts and Sciences. It's the best way to see Valencia."},

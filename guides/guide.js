@@ -36,7 +36,7 @@ document.body.innerHTML = `<header class="hero"><div class="in">
 <h1>${esc(G.title)}</h1>
 <p>${esc(G.intro)}</p>
 <p class="ck">${esc(G.checked)} Tap any name to open it in Google Maps; the numbers match the map.</p>
-<div class="acts"><button class="mapbtn" type="button">Open the map</button><a class="pdf" href="${G.pdf}${V ? "?v=" + V : ""}" download="${esc(G.title.replace(/'/g, "").replace(/ /g, "-"))}.pdf">Download as PDF</a></div>
+<div class="acts">${G.list ? `<a class="save" href="${esc(G.list)}" target="_blank" rel="noopener">Save all to Google Maps</a>` : ""}<button class="mapbtn" type="button">Open the map</button><a class="pdf" href="${G.pdf}${V ? "?v=" + V : ""}" download="${esc(G.title.replace(/'/g, "").replace(/ /g, "-"))}.pdf">Download as PDF</a></div>
 </div>
 <div class="map" aria-label="Schematic map of ${esc(G.city)} with numbered pins"><svg id="map" viewBox="0 0 ${M.w} ${M.h}" role="img"></svg></div>
 </div></header>
