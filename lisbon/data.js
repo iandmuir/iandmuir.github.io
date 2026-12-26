@@ -2,7 +2,7 @@
 // Place: [name, text, tip, lat, lon, link or map search, "check it's open" flag, booking link, same number as]
 // A place with several spots uses [[name, map search], ...] and [[lat, lon], ...].
 window.GUIDE = {
-title: "Ian's Lisbon", city: "Lisbon", pdf: "ians-lisbon.pdf",
+title: "Ian's Lisbon", city: "Lisbon", pdf: "ians-lisbon.pdf", list: "https://maps.app.goo.gl/Gc6Rhe6okX95pMpT8",
 intro: "Favorite haunts from my time living in the city. Eat, drink, and wander well.",
 checked: "Details last checked in 2026.",
 sections: [
@@ -67,9 +67,7 @@ sections: [
    ["Fábrica Coffee Roasters","one of the best new-wave coffee shops in Lisbon","",38.71757,-9.14160]]]]},
  {id:"alcantara", name:"Alcântara", sub:"Old warehouse district along the river, a ways west of the core", groups:[
   ["Sights & activities", [
-   ["LX Factory","go to Ler Devagar, an old printing press turned into a super cool bookstore","",38.70276,-9.17843]]],
-  ["Drinks", [
-   ["Café na Fábrica","for a drink outside, if the weather is nice","",38.70340,-9.17880,"Café na Fábrica LX Factory",1]]]]},
+   ["LX Factory","go to Ler Devagar, an old printing press turned into a super cool bookstore","",38.70276,-9.17843]]]]},
  {id:"bairro-alto", name:"Bairro Alto", sub:"Nightlife hub at the northwest edge of downtown", groups:[
   ["Drinks", [
    ["Bar-hopping","head to Rua da Atalaia, Rua do Diário de Notícias, and Rua da Barroca; things get a bit messy, particularly on weekends","",38.71277,-9.14503,"Rua da Atalaia"],
