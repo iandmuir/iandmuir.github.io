@@ -47,6 +47,12 @@ nav.scroll a:focus-visible{outline:3px solid var(--tile)}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filters button[aria-pressed=true] span{color:inherit;opacity:.8}
 .filters button:focus-visible,.mapbtn:focus-visible,.mapdlg button:focus-visible{outline:3px solid var(--tile);outline-offset:2px}
+.filters .nearbtn{color:var(--blue);border-color:currentColor}.filters .nearbtn::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin:0 9px 0 3px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent)}
+.filters .nearbtn[aria-pressed=true]{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.nearmsg{margin:14px 0 0;color:var(--mute)}.nearmsg button{font:inherit;font-weight:600;color:var(--blue);background:none;border:0;padding:4px 6px;text-decoration:underline;cursor:pointer}
+.nearlist{margin-top:8px;columns:2 400px;column-gap:40px}
+li .dist{display:block;font-size:14px;font-weight:600;color:var(--blue);margin-top:2px}
+#me{pointer-events:none}#me circle{fill:#1a73e8;stroke:#fff;stroke-width:2}#me circle:first-of-type{opacity:.25;stroke:none}
 [hidden]{display:none!important}
 main{max-width:1132px;margin:0 auto;padding:8px 16px 40px}
 .turia{background:var(--park);color:light-dark(#0e3a1d,#eaf7ee);border-radius:14px;padding:20px;margin:24px 0 8px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
@@ -93,7 +99,7 @@ footer{max-width:1132px;margin:0 auto;padding:16px;color:var(--mute);font-size:1
 :root{color-scheme:light!important}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-size:12px;line-height:1.42;background:#fff}
-nav.scroll,.acts,.filters{display:none!important}.map{border-bottom:1px solid #d5cbc0}
+nav.scroll,.acts,.filters,.nearmsg{display:none!important}.map{border-bottom:1px solid #d5cbc0}
 .hero{padding:.45in .55in 0}.hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px}li b a{text-decoration-thickness:1px;text-decoration-color:#d8cdbf}
 .hero h1{font-size:40px}.hero p{font-size:14px;font-weight:400}.hero .ck{font-size:11px;margin:10px 0 24px}
 main,.extras{padding-left:.55in;padding-right:.55in}

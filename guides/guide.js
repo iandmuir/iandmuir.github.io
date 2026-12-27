@@ -7,7 +7,7 @@ const maps = q => /^https?:/.test(q) ? q : "https://www.google.com/maps/search/?
 const link = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
 
 // Places. Numbers run through the whole list and match the map; extras get a star instead.
-let n = 0; const pins = [], seen = {}, kinds = {};
+let n = 0; const pins = [], seen = {}, kinds = {}, places = [];
 // Filter buttons, matched against each group's heading. A group can belong to more than one.
 const TYPES = [["food","Food",/food|market/i],["drinks","Drinks",/drink|club/i],["coffee","Coffee & gelato",/coffee|gelato/i],["sights","Sights",/sight|view|museum|park|beach|market|afield/i]];
 const typesOf = g => TYPES.filter(t => t[2].test(g)).map(t => t[0]);
@@ -20,9 +20,12 @@ const item = ([nm, txt, tip, la, lo, url, chk, book, same], extra, types) => {
     (Array.isArray(la) ? la : la ? [[la, lo]] : []).forEach(([a, o]) => pins.push({k, nm: label, la: a, lo: o, id: "i" + k}));
   }
   types.forEach(t => count[t] = (count[t] || 0) + 1);
+  // Everything with a location, for "Near me".
+  const spots = same ? [] : Array.isArray(la) ? la : la ? [[la, lo]] : [];
+  const near = spots.length ? ` data-p="${places.push({k, extra, types, spots, names: names.length > 1 && names.length === spots.length ? names.map(x => x[0]) : []}) - 1}"` : "";
   if (!extra) kinds[k] = (kinds[k] || []).concat(types);
   const title = names.map(([t, u], i) => (i ? (i === names.length - 1 ? (names.length > 2 ? ", and " : " and ") : ", ") : "") + `<b>${link(maps(u || t), t)}</b>`).join("");
-  return `<li${id}><span class="n${extra ? " x" : ""}">${k}</span><span>${title}${txt ? " — " + esc(txt) : ""}` +
+  return `<li${id}${near}><span class="n${extra ? " x" : ""}">${k}</span><span>${title}${txt ? " — " + esc(txt) : ""}` +
     (chk ? `<span class="chk">${esc(chk === 1 ? "check it's open" : chk)}</span>` : "") +
     (tip || book ? `<span class="tip">${esc(tip)}${book ? " " + link(book, "Book online") : ""}</span>` : "") + `</span></li>`;
 };
@@ -41,7 +44,7 @@ document.body.innerHTML = `<header class="hero"><div class="in">
 <div class="map" aria-label="Schematic map of ${esc(G.city)} with numbered pins"><svg id="map" viewBox="0 0 ${M.w} ${M.h}" role="img"></svg></div>
 </div></header>
 <nav class="scroll" aria-label="Neighborhoods"><div><a href="#map" class="tomap">Map</a>${G.sections.map(s => `<a href="#${s.id}" style="--area:var(--a${color(s)})">${esc(s.short || s.name)}</a>`).join("")}<a href="#${G.extras.id}">Extras</a></div></nav>
-<main><div class="filters" role="group" aria-label="Show only">${[["", "Everything"], ...TYPES].map(([t, l], i) => `<button type="button" data-f="${t}" aria-pressed="${!i}">${esc(l)}${t ? `<span>${count[t] || 0}</span>` : ""}</button>`).join("")}</div>${G.highlight ? `<div class="turia"><h2>${esc(G.highlight.title)}</h2><p>${esc(G.highlight.text)}</p></div>` : ""}<div id="secs">${secs}</div></main>
+<main><div class="filters" role="group" aria-label="Show only">${[["", "Everything"], ...TYPES].map(([t, l], i) => `<button type="button" data-f="${t}" aria-pressed="${!i}">${esc(l)}${t ? `<span>${count[t] || 0}</span>` : ""}</button>`).join("")}${navigator.geolocation ? `<button type="button" class="nearbtn" aria-pressed="false">Near me</button>` : ""}</div><p class="nearmsg" role="status" hidden></p><ul class="nearlist" hidden></ul>${G.highlight ? `<div class="turia"><h2>${esc(G.highlight.title)}</h2><p>${esc(G.highlight.text)}</p></div>` : ""}<div id="secs">${secs}</div></main>
 <div class="extras"><div class="wrap">${extras}${G.gone ? `<p class="gone">${esc(G.gone)}</p>` : ""}<p class="bye">${esc(G.bye)}</p></div></div>
 <footer>Opening hours and prices change, so check anything time-sensitive before you go. Map areas follow neighborhood borders loosely; data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</footer>`;
 
@@ -90,26 +93,79 @@ document.getElementById("map").innerHTML =
   M.areas.map(areaLabel).join("") + shown.map(pin).join("");
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
-// Filter the list, menu, and pins by type.
-$(".filters").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  const f = b.dataset.f, ok = types => !f || types.includes(f);
-  $$(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+const svg = $("#map");
+// Filter the list, menu, and pins by type; "Near me" swaps the neighborhoods for one list, closest first.
+let f = "", nearby = null;
+const nearBtn = $(".nearbtn"), nearMsg = $(".nearmsg"), nearList = $(".nearlist");
+const apply = () => {
+  const ok = types => !f || types.includes(f);
+  $$(".filters [data-f]").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === f));
   $$("[data-t]").forEach(d => d.hidden = !ok(d.dataset.t.split(" ")));
   $$("section").forEach(s => { s.hidden = !$("[data-t]:not([hidden])", s); $(`nav.scroll a[href="#${s.id}"]`).hidden = s.hidden; });
-  $(".extras").hidden = $(".extras section").hidden;
-  if ($(".turia")) $(".turia").hidden = !ok(["sights"]);
+  $(".extras").hidden = !!nearby || $(".extras section").hidden;
+  $("#secs").hidden = !!nearby; nearList.hidden = !nearby;
+  if ($(".turia")) $(".turia").hidden = !!nearby || !ok(["sights"]);
+  $$("li", nearList).forEach(li => { const p = places[li.dataset.p]; li.hidden = !ok(p.extra ? p.types : kinds[p.k]); });
   $$(".pin").forEach(p => p.classList.toggle("off", !ok(kinds[p.dataset.k])));
   document.body.classList.toggle("filtered", !!f);
   here = null; track(); edge();
+};
+$(".filters").addEventListener("click", e => {
+  const b = e.target.closest("[data-f]"); if (b) { f = b.dataset.f; apply(); }
 });
+// Near me. The location is used here in the page and never sent anywhere.
+const say = (t, again) => { nearMsg.innerHTML = esc(t) + (again ? ` <button type="button">${again}</button>` : ""); nearMsg.hidden = !t; };
+const meters = ([a, o], [c, d]) => {
+  const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - o) * r / 2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(h));
+};
+// Streets are longer than a straight line, so walking time allows 30% extra at 80 m a minute.
+const far = m => (m < 950 ? Math.max(10, Math.round(m / 10) * 10) + " m" : (m / 1000).toFixed(m < 9950 ? 1 : 0) + " km") + (m < 2500 ? `, about ${Math.max(1, Math.round(m * 1.3 / 80))} min on foot` : "");
+const nearOff = () => {
+  if (!nearby) return;
+  nearby.forEach(({li, mark}) => { $(".dist", li).remove(); li.hidden = false; mark.replaceWith(li); });
+  nearby = null; $("#me")?.remove(); nearBtn.setAttribute("aria-pressed", "false"); say(""); apply();
+};
+const nearOn = ({coords: c}) => {
+  const me = [c.latitude, c.longitude];
+  nearOff();
+  const list = places.map((p, i) => {
+    const d = p.spots.map(s => meters(me, s)), m = Math.min(...d);
+    return {li: $(`li[data-p="${i}"]`), m, nm: p.names[d.indexOf(m)]};
+  }).sort((a, b) => a.m - b.m);
+  if (list[0].m > 30000) return say(`You're about ${Math.round(list[0].m / 1000).toLocaleString("en-US")} km from ${G.city}. Try this again once you're there!`);
+  list.forEach(x => {
+    x.mark = document.createComment(""); x.li.before(x.mark); nearList.append(x.li);
+    x.li.lastElementChild.insertAdjacentHTML("beforeend", `<span class="dist">${x.nm ? esc(x.nm) + ": " : ""}${far(x.m)}</span>`);
+  });
+  nearby = list; nearBtn.setAttribute("aria-pressed", "true");
+  const pt = {la: me[0], lo: me[1]}, inn = I && inside(I, pt) && !inside(M, pt);
+  if (inn || inside(M, pt)) {
+    const [x, y] = (inn ? Q : P)(...me);
+    svg.insertAdjacentHTML("beforeend", `<g id="me"><title>You are here</title><circle cx="${x}" cy="${y}" r="13"/><circle cx="${x}" cy="${y}" r="6.5"/></g>`);
+  }
+  say("Closest first. Your location stays on your device.", "Update"); apply();
+};
+const locate = () => {
+  say("Finding you…");
+  navigator.geolocation.getCurrentPosition(nearOn, e => { nearOff(); say(e.code === 1
+    ? "Location is turned off for this page. Allow it in your browser's settings, or open the guide in Safari or Chrome if you're inside another app."
+    : "Couldn't find your location. Try again in a moment."); }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
+};
+nearBtn?.addEventListener("click", () => nearby ? nearOff() : locate());
+nearMsg.addEventListener("click", e => { if (e.target.closest("button")) locate(); });
+// Neighborhood links (menu and map) go back to the usual layout.
+document.addEventListener("click", e => {
+  const a = nearby && e.target.closest('a[href^="#"]');
+  if (a && G.sections.concat(G.extras).some(s => "#" + s.id === a.getAttribute("href"))) nearOff();
+}, true);
 // Menu: fade the edge while there is more to scroll, and mark the neighborhood on screen.
 const nav = $("nav.scroll"), row = $("div", nav);
 const edge = () => nav.classList.toggle("more", row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
 row.addEventListener("scroll", edge, {passive: true}); addEventListener("resize", edge); edge();
 let here;
 const track = () => {
-  const s = $$("section").filter(s => !s.hidden && s.getBoundingClientRect().top < 140).pop();
+  const s = $$("section").filter(s => s.offsetParent && s.getBoundingClientRect().top < 140).pop();
   if (s === here) return;
   here = s;
   $$("[aria-current]", nav).forEach(a => a.removeAttribute("aria-current"));
@@ -119,7 +175,7 @@ const track = () => {
 };
 addEventListener("scroll", track, {passive: true}); track();
 // Full-screen map on phones: the same drawing, moved into a dialog where it can be panned.
-const small = matchMedia("(max-width:760px)"), svg = $("#map"), home = svg.parentNode;
+const small = matchMedia("(max-width:760px)"), home = svg.parentNode;
 const dlg = document.createElement("dialog"); dlg.className = "mapdlg"; dlg.setAttribute("aria-label", "Map");
 dlg.innerHTML = `<div class="bar"><span>Drag to look around. Tap a number to see it in the list.</span><button type="button">Close</button></div><div class="map"></div>`;
 document.body.append(dlg);
