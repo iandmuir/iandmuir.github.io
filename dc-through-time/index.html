@@ -71,7 +71,9 @@
   #cmp { z-index: 1; display: none; clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0); }
   .frame.cmp #cmp { display: block; }
   .frame.same #cmp { clip-path: none; }
-  #snow { z-index: 1; display: none; }
+  #cmpx { z-index: 1; display: none; clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0); background: #fdfdfd; }
+  .frame.cmpm #cmpx { display: block; }
+  #snow { z-index: 1; display: none; background: #fdfdfd; }
   .frame.snowy #snow { display: block; }
   .scrim, .ring, .year, .scale, .chip, .note { z-index: 2; }
   .divider {
@@ -177,7 +179,7 @@
     .ticks button > span { padding: 3px 2px; }
     .tools { gap: 10px 14px; }
     .tools .grp { width: 100%; order: 2; }
-    .tools .back, .tools .cmpbtn, .tools .cmppick, .tools .snowbtn { order: 3; }
+    .tools .back, .tools .cmpbtn, .tools .cmppick, .tools .snowbtn, .tools .mappick { order: 3; }
     .year.year2 { left: auto; right: 12px; }
     .tools .copy { order: 3; margin-left: 0; }
     .seg { display: flex; flex: 1; min-width: 0; }
@@ -222,6 +224,7 @@
       <div class="note" id="note">Loading.</div>
       <div class="layer" id="base"></div>
       <div class="layer" id="cmp"></div>
+      <div class="layer" id="cmpx"></div>
       <div class="layer" id="snow"></div>
       <div class="scrim" id="scrim" hidden></div>
       <div class="divider" id="divider" role="slider" tabindex="0" aria-label="Divider between the two years"
@@ -253,6 +256,7 @@
       <label><input type="checkbox" id="mark" checked> Mark the spot</label>
       <button class="plain cmpbtn" id="cmpBtn" type="button" aria-pressed="false" disabled>Compare two years</button>
       <label class="cmppick" id="cmpPick" hidden>Left side <select id="cmpYear" aria-label="Year on the left side"></select></label>
+      <label class="mappick">Old maps <select id="mapPick" aria-label="Show an old map in place of the photo" disabled><option value="">Off</option></select></label>
       <button class="plain snowbtn" id="snowBtn" type="button" aria-pressed="false" disabled>See it in snow</button>
       <button class="plain back" id="back" type="button" hidden>Recenter</button>
       <button class="plain copy" id="copy" type="button" disabled>Copy link</button>
@@ -260,11 +264,12 @@
   </main>
 
   <footer>
-    <p>Drag the photo to move around. Compare two years puts one year on each side of a line you can slide. <span class="keys">The left and right arrow keys change the year.</span>
+    <p>Drag the photo to move around. Compare two years puts one year on each side of a line you can slide; the left side can also be an old map. <span class="keys">The left and right arrow keys change the year.</span>
       The District's collection has no photos between 1927 and 1995. The 1927 set is black and white, less sharp,
-      partly from 1930, and does not cover every spot. The snow photos are from a special flight in January 2026, and they leave out a few areas.</p>
+      partly from 1930, and does not cover every spot. The snow photos are from a special flight in January 2026, and they leave out a few areas.
+      The old maps run from 1791 to 1892. Most cover only the original city, and they are fuzzy up close.</p>
     <p>Photos: DC Office of the Chief Technology Officer (DC GIS) and partner agencies, from
-      <a href="https://opendata.dc.gov/pages/dc-from-above">Open Data DC</a>. The 1927 photos are National Archives scans.
+      <a href="https://opendata.dc.gov/pages/dc-from-above">Open Data DC</a>. The 1927 photos are National Archives scans. Old maps: DC GIS and the Library of Congress.
       This site is not affiliated with the DC government. Searches go straight to the District's servers,
       and this site stores nothing you type.</p>
   </footer>
@@ -279,6 +284,19 @@
   // These sit on a second District server. 2026 is a one-off flight after the January snow: a bonus switch, not a year on the slider.
   var ALT = { 2010: "Ortho2010_WebMercator", 2011: "Ortho2011_webMercator", 2012: "Ortho2012_WebMercator", 2026: "Ortho2026_SnowWebMercator" };
   var ALTURL = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/{s}/MapServer/export";
+  var OLDMAPS = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_HISTORICAL/{s}_WebMercator/MapServer/export";
+  // Extras shown in place of a photo: the snow flight and the District's scanned historic maps.
+  var EXTRA = {
+    snow: { year: "2026", what: "snow photos", note: "January 2026, after the snow." },
+    land: { svc: "Hawkins_Topo", year: "1791", pick: "1791: the land before the city", what: "1791 land map", note: "The land in 1791, before the city was built, as mapped by Don Hawkins." },
+    lenfant: { svc: "Lenfant", year: "1791", pick: "1791: L\u2019Enfant\u2019s plan", what: "L\u2019Enfant plan", note: "L\u2019Enfant\u2019s plan for the city, 1791." },
+    keily: { svc: "Keily", year: "1851", pick: "1851: Keily\u2019s map", what: "1851 map", note: "James Keily\u2019s map of the city, 1851." },
+    johnson: { svc: "Johnson_Ward", year: "1862", pick: "1862: Johnson and Ward", what: "1862 map", note: "Johnson and Ward\u2019s map of Georgetown and Washington, about 1862." },
+    works: { svc: "Sewer_Survey", year: "1873", pick: "1873: streets and sewers", what: "1873 map", note: "Board of Public Works chart of streets and sewers, 1873." },
+    sanborn: { svc: "Sanborn", year: "1880", pick: "1880: building by building", what: "1880 maps", note: "Sanborn fire insurance maps, 1880. They show each building.", sharp: true },
+    survey: { svc: "Survey1892", year: "1892", pick: "1892: outside the old city", what: "1892 survey", note: "Survey of the District outside the old city, 1892.", sharp: true }
+  };
+  var MAPKEYS = Object.keys(EXTRA).filter(function (k) { return EXTRA[k].svc; });
   var LATEST = YEARS.indexOf(2025);      // the newest ordinary year, shown first
   var ZOOMS = [250, 700, 2000, 6000];
   var START = { addr: "1500 SOUTH CAPITOL STREET SE", label: "Nationals Park", ft: 2000 };
@@ -294,7 +312,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var frame = $("frame"), slider = $("slider"), ticks = $("ticks"), q = $("q"), suggest = $("suggest");
-  var state = { addr: null, label: "", start: false, x: 0, y: 0, cx: 0, cy: 0, ghost: null, cghost: null, compare: false, snow: false, cmp: 1, split: 50, ft: 700, pref: 700,
+  var state = { addr: null, label: "", start: false, x: 0, y: 0, cx: 0, cy: 0, ghost: null, cghost: null, compare: false, over: "", cmpMap: "", cmp: 1, split: 50, ft: 700, pref: 700,
     idx: LATEST, gen: 0, imgs: [], timer: null };
   var rz = null, lastW = 0, lastH = 0;
 
@@ -513,9 +531,9 @@
     var c = opt.center;
     if (c && Math.abs(c[0] - it.x) < 30000 && Math.abs(c[1] - it.y) < 30000) { state.cx = c[0]; state.cy = c[1]; }
     state.ft = opt.ft || state.pref;
-    if ("cmp" in opt) { state.compare = opt.cmp >= 0; if (opt.cmp >= 0) state.cmp = opt.cmp; }
-    if ("snow" in opt) state.snow = !!opt.snow;
-    drawCompare(); drawSnow();
+    if ("cmp" in opt) { state.cmpMap = opt.cmpMap || ""; state.compare = opt.cmp >= 0 || !!state.cmpMap; if (opt.cmp >= 0) state.cmp = opt.cmp; }
+    if ("over" in opt) state.over = opt.over || "";
+    drawCompare(); drawOver();
     if (opt.idx >= 0) state.idx = opt.idx;
     drawZoom(); load();
     if (!opt.start) saveHash(!opt.replace);
@@ -553,29 +571,61 @@
     var cur = state.imgs[state.cmp];
     return (cur && cur.dataset.ok === "1") ? cur : state.cghost;
   }
-  function snows() { return Array.prototype.slice.call($("snow").children); }
-  function visible() { return [onScreen(), cmpOnScreen()].filter(Boolean).concat(snows()); }
-  // The bonus snow photo. keep = leave the old one up until the new one arrives.
-  function snowLoad(keep) {
-    if (!keep || !state.snow || !state.addr) snows().forEach(discard);
-    if (!state.snow || !state.addr) return;
-    var layer = $("snow"), r = frame.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function kids(id) { return Array.prototype.slice.call($(id).children); }
+  function extras() { return kids("snow").concat(kids("cmpx")); }
+  function visible() { return [onScreen(), cmpOnScreen()].filter(Boolean).concat(extras()); }
+  function extraUrl(key, wpx, hpx) {
+    if (key === "snow") return photoUrl(2026, wpx, hpx);
+    var g = geo(), hw = g.hw, hh = hw * hpx / wpx;
+    return OLDMAPS.replace("{s}", EXTRA[key].svc) + "?" + new URLSearchParams({ bbox: [state.cx - hw, state.cy - hh, state.cx + hw, state.cy + hh].join(","),
+      bboxSR: "3857", imageSR: "3857", size: wpx + "," + hpx, format: "jpg", f: "image" });
+  }
+  // Share of a map image that is blank: the server sends flat near-white where a map has nothing.
+  function blankShare(im) {
+    try {
+      var c = document.createElement("canvas"); c.width = 36; c.height = 24;
+      var x = c.getContext("2d"); x.drawImage(im, 0, 0, 36, 24);
+      var d = x.getImageData(0, 0, 36, 24).data, n = 0;
+      for (var i = 0; i < d.length; i += 4) if (d[i] > 250 && d[i] < 255 && Math.abs(d[i] - d[i + 1]) < 2 && Math.abs(d[i] - d[i + 2]) < 2) n++;
+      return n / (d.length / 4);
+    } catch (e) { return 0; }
+  }
+  // Loads the snow photo or an old map into a layer. keep = leave the old one up until the new one arrives.
+  function extraLoad(id, key, keep) {
+    var layer = $(id);
+    if (!keep || !key || !state.addr) kids(id).forEach(discard);
+    if (!key || !state.addr) return;
+    var r = frame.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
     var wpx = Math.min(1800, Math.round(r.width * dpr)), hpx = Math.round(wpx * r.height / r.width);
     var im = new Image(); im.draggable = false; im.decoding = "async"; im.crossOrigin = "anonymous";
-    im.alt = "Aerial photo of " + state.label + " in the snow, January 2026";
+    im.alt = key === "snow" ? "Aerial photo of " + state.label + " in the snow, January 2026" : "Old map of " + state.label + ": " + EXTRA[key].note;
     im.onload = function () {
-      im.dataset.ok = "1"; im._empty = emptyShare(im);
+      im.dataset.ok = "1"; im._empty = key === "snow" ? emptyShare(im) : blankShare(im);
       while (layer.firstChild && layer.firstChild !== im) discard(layer.firstChild);
       im.classList.add("on"); show();
     };
     im.onerror = function () { im.dataset.ok = "0"; show(); };
-    layer.appendChild(im); im.src = photoUrl(2026, wpx, hpx);
+    layer.appendChild(im); im.src = extraUrl(key, wpx, hpx);
   }
-  function drawSnow() {
-    $("snowBtn").setAttribute("aria-pressed", String(state.snow));
-    $("snowBtn").textContent = state.snow ? "Hide the snow" : "See it in snow";
+  function leftMap() { return state.compare && !state.over ? state.cmpMap : ""; }
+  function extrasLoad(keep) { extraLoad("snow", state.over, keep); extraLoad("cmpx", leftMap(), keep); }
+  function drawOver() {
+    var snow = state.over === "snow";
+    $("snowBtn").setAttribute("aria-pressed", String(snow));
+    $("snowBtn").textContent = snow ? "Hide the snow" : "See it in snow";
+    $("mapPick").value = snow ? "" : state.over;
   }
-  function snowOff() { if (state.snow) { state.snow = false; drawSnow(); snowLoad(); } }
+  function overOff() { if (state.over) { state.over = ""; drawOver(); extrasLoad(); } }
+  // What to say about an extra image: loading, failed, not covering the spot, or its caption.
+  function extraTip(id, key) {
+    var im = $(id).lastChild, e = EXTRA[key], the = "The " + e.what;
+    if (!im || im.dataset.ok === undefined) return "Loading the " + e.what + ".";
+    if (im.dataset.ok === "0") return the + " could not be loaded.";
+    if (im._empty > 0.97) return the + (/s$/.test(e.what) ? " do" : " does") + " not cover this spot.";
+    if (im._empty > 0.35) return the + (/s$/.test(e.what) ? " cover" : " covers") + " only part of this view.";
+    if (!e.sharp && key !== "snow" && state.ft < 2000) return e.note + " It is fuzzy this close. Try the Neighborhood view.";
+    return e.note;
+  }
   function photoUrl(year, wpx, hpx) {
     var g = geo(), hw = g.hw, hh = hw * hpx / wpx;
     var p = new URLSearchParams({ bbox: [state.cx - hw, state.cy - hh, state.cx + hw, state.cy + hh].join(","),
@@ -608,7 +658,7 @@
     ["year", "scale", "scrim", "place"].forEach(function (id) { $(id).hidden = false; });
     $("ring").hidden = !$("mark").checked;
     $("place").textContent = state.label;
-    slider.disabled = false; $("play").disabled = false; $("copy").disabled = false; $("cmpBtn").disabled = false; $("snowBtn").disabled = false;
+    slider.disabled = false; $("play").disabled = false; $("copy").disabled = false; $("cmpBtn").disabled = false; $("snowBtn").disabled = false; $("mapPick").disabled = false;
 
     var r = frame.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
     var wpx = Math.min(1800, Math.round(r.width * dpr)), hpx = Math.round(wpx * r.height / r.width);
@@ -643,11 +693,11 @@
     });
     function next() { var im = queue.shift(); if (im && gen === state.gen) im.src = im.dataset.src; }
     for (var k = 0; k < 6; k++) next();
-    snowLoad(keep); progress(); show();
+    extrasLoad(keep); progress(); show();
   }
   function show() {
-    var snow = state.snow, two = state.compare && !snow, same = two && state.cmp === state.idx, split = two && !same;
-    frame.classList.toggle("snowy", snow);
+    var snow = state.over, two = state.compare && !snow, lmap = two ? state.cmpMap : "", same = two && !lmap && state.cmp === state.idx, split = two && !same;
+    frame.classList.toggle("snowy", !!snow); frame.classList.toggle("cmpm", !!lmap);
     frame.classList.toggle("cmp", two); frame.classList.toggle("same", same);
     state.imgs.forEach(function (im, i) {
       var left = two && i === state.cmp, home = $(left ? "cmp" : "base");
@@ -657,7 +707,7 @@
     });
     Array.prototype.forEach.call(ticks.children, function (b, i) { b.classList.toggle("cur", i === state.idx && !snow); });
     var yr = YEARS[state.idx], now = state.imgs[state.idx], lnow = state.imgs[state.cmp];
-    $("year").textContent = split ? YEARS[state.cmp] : yr; $("year2").textContent = yr;
+    $("year").textContent = lmap ? EXTRA[lmap].year : split ? YEARS[state.cmp] : yr; $("year2").textContent = yr;
     if (state.addr) { $("divider").hidden = !split; $("year2").hidden = !split; }
     slider.value = state.idx; slider.setAttribute("aria-valuetext", String(yr));
     if (now && now.dataset.ok !== undefined) dropGhost(now.dataset.ok === "1" ? 320 : 0);
@@ -668,21 +718,16 @@
     else if (now && now._empty > 0.97) tip = "No " + yr + " photo covers this spot.";
     else if (now && now._empty > 0.2) tip = "The " + yr + " photos cover only part of this view.";
     else if (state.addr && yr === 1927 && state.ft < 700) tip = "The 1927 photos are blurry this close. Try the Block view.";
-    if (!tip && split && lnow && lnow._empty > 0.2) {
+    if (lmap) { if (!tip) tip = extraTip("cmpx", lmap); }
+    else if (!tip && split && lnow && lnow._empty > 0.2) {
       tip = lnow._empty > 0.97 ? "No " + YEARS[state.cmp] + " photo covers this spot." : "The " + YEARS[state.cmp] + " photos cover only part of this view.";
     }
-    if (snow) {
-      var sim = $("snow").lastChild;
-      $("year").textContent = "2026";
-      tip = !sim || sim.dataset.ok === undefined ? "Loading the snow photo." : sim.dataset.ok === "0" ? "The snow photo could not be loaded."
-        : sim._empty > 0.97 ? "The snow photos do not cover this spot." : sim._empty > 0.2 ? "The snow photos cover only part of this view."
-        : "January 2026, after the snow.";
-    }
+    if (snow) { $("year").textContent = EXTRA[snow].year; tip = extraTip("snow", snow); }
     $("hint").textContent = tip; $("hint").hidden = !tip;
   }
   function setYear(i, fromPlay) {
     if (!fromPlay) stopPlay();
-    snowOff();
+    overOff();
     i = Math.max(0, Math.min(YEARS.length - 1, i));
     if (i !== state.idx) dropGhost(0);
     state.idx = i; show(); saveHash();
@@ -698,7 +743,7 @@
   // ---- drag to move --------------------------------------------------------
   var drag = null;
   function shift(dx, dy) {
-    state.imgs.concat(state.ghost || [], state.cghost || [], snows()).forEach(function (im) { moveTo(im, dx, dy); });
+    state.imgs.concat(state.ghost || [], state.cghost || [], extras()).forEach(function (im) { moveTo(im, dx, dy); });
     placeRing(dx, dy);
   }
   frame.addEventListener("pointerdown", function (e) {
@@ -741,7 +786,7 @@
   function stopPlay() { clearInterval(state.timer); state.timer = null; $("play").textContent = "Play"; }
   $("play").addEventListener("click", function () {
     if (state.timer) { stopPlay(); return; }
-    snowOff(); show();
+    overOff(); show();
     $("play").textContent = "Pause";
     if (state.idx >= LATEST) setYear(0, true);
     state.timer = setInterval(function () {
@@ -764,20 +809,31 @@
   });
   // ---- compare two years: the chosen year on the left, the slider's year on the right ----
   YEARS.forEach(function (yr, i) { var o = document.createElement("option"); o.value = i; o.textContent = yr; $("cmpYear").appendChild(o); });
+  (function () {
+    var grp = document.createElement("optgroup"); grp.label = "Old maps";
+    MAPKEYS.forEach(function (k) {
+      var o = document.createElement("option"); o.value = k; o.textContent = EXTRA[k].pick; grp.appendChild(o);
+      $("mapPick").appendChild(o.cloneNode(true));
+    });
+    $("cmpYear").appendChild(grp);
+  })();
   function drawCompare() {
     $("cmpBtn").setAttribute("aria-pressed", String(state.compare));
     $("cmpBtn").textContent = state.compare ? "Stop comparing" : "Compare two years";
-    $("cmpPick").hidden = !state.compare; $("cmpYear").value = state.cmp;
+    $("cmpPick").hidden = !state.compare; $("cmpYear").value = state.cmpMap || state.cmp;
     frame.style.setProperty("--split", state.split + "%"); $("divider").setAttribute("aria-valuenow", Math.round(state.split));
   }
   $("cmpBtn").addEventListener("click", function () {
-    stopPlay(); dropGhost(0, "cghost"); snowOff();
+    stopPlay(); dropGhost(0, "cghost"); overOff();
     state.compare = !state.compare;
-    if (state.compare && state.cmp === state.idx) state.cmp = state.idx === 1 ? LATEST : 1;
-    drawCompare(); show(); saveHash();
+    if (state.compare && !state.cmpMap && state.cmp === state.idx) state.cmp = state.idx === 1 ? LATEST : 1;
+    drawCompare(); extrasLoad(); show(); saveHash();
   });
   $("cmpYear").addEventListener("change", function () {
-    dropGhost(0, "cghost"); snowOff(); state.cmp = +$("cmpYear").value; show(); saveHash();
+    dropGhost(0, "cghost"); overOff();
+    var v = $("cmpYear").value;
+    if (EXTRA[v]) state.cmpMap = v; else { state.cmpMap = ""; state.cmp = +v; }
+    extrasLoad(); show(); saveHash();
   });
   var slide = null;
   function setSplit(v) { state.split = Math.max(4, Math.min(96, v)); drawCompare(); }
@@ -794,7 +850,10 @@
     if (e.key === "ArrowRight") { setSplit(state.split + 4); e.preventDefault(); }
   });
   $("snowBtn").addEventListener("click", function () {
-    stopPlay(); state.snow = !state.snow; drawSnow(); snowLoad(); show(); saveHash();
+    stopPlay(); state.over = state.over === "snow" ? "" : "snow"; drawOver(); extrasLoad(); show(); saveHash();
+  });
+  $("mapPick").addEventListener("change", function () {
+    stopPlay(); state.over = $("mapPick").value; drawOver(); extrasLoad(); show(); saveHash();
   });
   $("mark").addEventListener("change", function () { if (state.addr) $("ring").hidden = !$("mark").checked; });
   document.querySelectorAll("[data-try]").forEach(function (b) {
@@ -818,8 +877,8 @@
   function hashStr() {
     var h = "#" + encodeURIComponent(state.addr.toLowerCase().replace(/ /g, "-")) + "/" + YEARS[state.idx] + "/" + state.ft;
     if (state.cx !== state.x || state.cy !== state.y) h += "/" + Math.round(state.cx) + "," + Math.round(state.cy);
-    if (state.compare) h += "/vs" + YEARS[state.cmp];
-    if (state.snow) h += "/snow";
+    if (state.compare) h += state.cmpMap ? "/vs-" + state.cmpMap : "/vs" + YEARS[state.cmp];
+    if (state.over) h += state.over === "snow" ? "/snow" : "/map-" + state.over;
     return h;
   }
   function saveHash(push) {
@@ -835,15 +894,17 @@
     }
     if (state.addr && !state.start && location.hash === hashStr()) return;
     var parts = raw.split("/").map(function (s) { try { return decodeURIComponent(s); } catch (e) { return s; } });
-    var ft = +parts[2], center = null, cmp = -1, snow = false;
+    var ft = +parts[2], center = null, cmp = -1, over = "", cmpMap = "";
     parts.slice(3).forEach(function (s) {
       var c = s.split(",").map(Number);
-      if (s === "snow") snow = true;
+      if (s === "snow") over = "snow";
+      else if (/^map-\w+$/.test(s) && EXTRA[s.slice(4)]) over = s.slice(4);
+      else if (/^vs-\w+$/.test(s) && EXTRA[s.slice(3)]) cmpMap = s.slice(3);
       else if (/^vs\d{4}$/.test(s)) cmp = YEARS.indexOf(+s.slice(2));
       else if (c.length === 2 && isFinite(c[0]) && isFinite(c[1])) center = c;
     });
     search(parts[0], { hash: true, replace: true, idx: YEARS.indexOf(+parts[1]), ft: ZOOMS.indexOf(ft) >= 0 ? ft : 0,
-      center: center, cmp: cmp, snow: snow });
+      center: center, cmp: cmp, cmpMap: cmpMap, over: over });
   }
   window.addEventListener("hashchange", readHash);
   window.addEventListener("popstate", readHash);
