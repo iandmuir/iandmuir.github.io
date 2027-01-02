@@ -392,6 +392,8 @@
     var first = !pair ? Promise.resolve(null) : crossings(pair).then(function (l) {
       if (!l.length) return null;
       var same = l.filter(function (it) { return key(it.addr) === key(plain); })[0];
+      var inQuad = l.filter(function (it) { return it.rank < 2; });     // matches the quadrant that was typed
+      if (!same && (pair[0].quad || pair[1].quad) && inQuad.length === 1) same = inQuad[0];
       return { list: l, pick: same || (hash || l.length === 1 ? l[0] : null), msg: "More than one intersection matches. Pick one." };
     });
     return first.then(function (r) {
