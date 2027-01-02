@@ -38,7 +38,8 @@
   .go { background: var(--mark); color: var(--mark-ink); border: 0; padding: 10px 16px; font-weight: 600; }
   .go .short { display: none; }
   :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
-  .status { min-height: 21px; margin: 5px 2px 0; font-size: 14px; color: var(--ink-2); }
+  .status { margin: 5px 2px 0; font-size: 14px; color: var(--ink-2); }
+  .status:empty { display: none; }
   .status.bad { color: #ffb4a6; }
   .suggest {
     position: absolute; z-index: 5; left: 0; right: 0; top: 48px; margin: 0; padding: 4px;
@@ -126,7 +127,11 @@
   }
   [hidden] { display: none !important; }
 
-  .years { margin-top: 14px; padding: 0 14px; }
+  .years { margin-top: 14px; display: flex; align-items: flex-start; gap: 18px; }
+  .years .yr { flex: 1; min-width: 0; padding: 0 14px; }
+  .years .play { margin-top: 2px; }
+  .intro .short { display: none; }
+  header .intro { flex: 1 1 100%; order: 3; margin: 0; }
   input[type=range] { width: 100%; margin: 0; accent-color: var(--mark); height: 28px; }
   .ticks { position: relative; display: flex; justify-content: space-between; margin: 0 8px; }
   .ticks::before {
@@ -145,7 +150,7 @@
   .ticks .short { display: none; }
 
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 12px; }
-  .tools .play { background: var(--mark); color: var(--mark-ink); border: 0; padding: 8px 16px; min-width: 96px; font-weight: 600; }
+  .play { background: var(--mark); color: var(--mark-ink); border: 0; padding: 8px 16px; min-width: 96px; font-weight: 600; }
   .tools .plain { background: none; color: var(--ink); border: 1px solid var(--line); padding: 8px 13px; }
   .tools .plain:hover { border-color: var(--mark); }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
@@ -171,7 +176,9 @@
     .place { max-width: calc(100% - 24px); font-size: 14px; }
     .wait { top: auto; bottom: 12px; right: auto; left: 50%; transform: translateX(-50%); white-space: nowrap; }
     .hint { top: 50px; }
-    .years { padding: 0 8px; }
+    .years { flex-wrap: wrap; gap: 6px; }
+    .years .yr { flex: 1 1 100%; padding: 0 8px; }
+    .years .play { order: 2; }
     .ticks::before { display: none; }
     .ticks .long { display: none; }
     .ticks .short { display: inline; }
@@ -186,6 +193,37 @@
     .seg button { flex: 1 1 auto; padding: 9px 4px; font-size: 14px; }
     .keys { display: none; }
   }
+  /* Wide screens: controls in a side column, so the image can use the full height of the window. */
+  @media (min-width: 1000px) and (min-height: 600px) {
+    .wrap { max-width: none; padding: 14px 18px 24px; }
+    .stage {
+      display: grid; height: calc(100vh - 28px); height: calc(100dvh - 28px); min-height: 620px;
+      grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; column-gap: 20px;
+      grid-template-areas: "title frame" "search frame" "intro frame" "tools frame" "tools years";
+    }
+    header, main { display: contents; }
+    header > div:first-child { grid-area: title; margin-bottom: 12px; }
+    h1 { font-size: 27px; }
+    header p { font-size: 14px; }
+    .search { grid-area: search; max-width: none; margin: 0; }
+    .go .long { display: none; } .go .short { display: inline; }
+    header .intro { grid-area: intro; margin: 0 0 14px; gap: 6px 8px; font-size: 14px; }
+    .intro > span { flex: 1 1 100%; } .intro .long { display: none; } .intro .short { display: inline; }
+    .frame { grid-area: frame; aspect-ratio: auto; height: 100%; max-height: none; min-height: 0; }
+    .years { grid-area: years; margin-top: 10px; }
+    .tools { grid-area: tools; flex-direction: column; flex-wrap: nowrap; align-items: stretch; align-self: start; gap: 10px; margin: 0;
+      padding-top: 14px; border-top: 1px solid var(--line); }
+    .tools .grp, .tools .mappick, .tools .cmppick { display: flex; flex-direction: column; align-items: stretch; gap: 5px; font-size: 14px; }
+    .tools .seg { display: flex; } .tools .seg button { flex: 1 1 auto; padding: 8px 4px; font-size: 14px; }
+    .tools .copy { margin-left: 0; }
+    .tools .plain { text-align: center; }
+    footer { margin-top: 26px; }
+  }
+  @media (min-width: 1000px) and (max-width: 1320px) and (min-height: 600px) {
+    .ticks::before { display: none; }
+    .ticks .long { display: none; }
+    .ticks .short { display: inline; }
+  }
   @media (max-height: 520px) and (orientation: landscape) {
     .frame { max-height: 62vh; min-height: 180px; }
   }
@@ -194,6 +232,7 @@
 </head>
 <body>
 <div class="wrap">
+ <div class="stage">
   <header>
     <div>
       <h1>DC Through Time</h1>
@@ -209,17 +248,16 @@
       <ul class="suggest" id="suggest" role="listbox" aria-label="Matches" hidden></ul>
       <div class="status" id="status" role="status" aria-live="polite"></div>
     </div>
-  </header>
-
-  <main>
     <div class="intro" id="intro">
-      <span>Type an address, a place, or an intersection above, or try</span>
+      <span><span class="long">Type an address, a place, or an intersection above, or try</span><span class="short">Or try</span></span>
       <button type="button" data-try="1500 SOUTH CAPITOL STREET SE" data-label="Nationals Park" data-ft="2000">Nationals Park</button>
       <button type="button" data-try="101 DISTRICT SQUARE SW" data-label="The Wharf" data-ft="2000">The Wharf</button>
       <button type="button" data-try="1309 5TH STREET NE" data-label="Union Market" data-ft="2000">Union Market</button>
       <button type="button" data-try="800 FLORIDA AVENUE NE" data-label="Gallaudet University" data-ft="2000">Gallaudet University</button>
     </div>
+  </header>
 
+  <main>
     <div class="frame" id="frame">
       <div class="note" id="note">Loading.</div>
       <div class="layer" id="base"></div>
@@ -228,7 +266,7 @@
       <div class="layer" id="snow"></div>
       <div class="scrim" id="scrim" hidden></div>
       <div class="divider" id="divider" role="slider" tabindex="0" aria-label="Divider between the two years"
-           aria-valuemin="4" aria-valuemax="96" aria-valuenow="50" hidden></div>
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
       <div class="year year2" id="year2" hidden></div>
       <div class="ring" id="ring" hidden></div>
       <div class="year" id="year" hidden></div>
@@ -239,12 +277,14 @@
     </div>
 
     <div class="years">
+      <button class="play" id="play" type="button" disabled>Play</button>
+      <div class="yr">
       <input type="range" id="slider" min="0" max="15" step="1" value="15" aria-label="Year" disabled>
       <div class="ticks" id="ticks"></div>
+      </div>
     </div>
 
     <div class="tools">
-      <button class="play" id="play" type="button" disabled>Play</button>
       <span class="grp">View
         <span class="seg" id="zoom" role="group" aria-label="View size">
           <button type="button" data-ft="250">House</button>
@@ -256,15 +296,16 @@
       <label><input type="checkbox" id="mark" checked> Mark the spot</label>
       <button class="plain cmpbtn" id="cmpBtn" type="button" aria-pressed="false" disabled>Compare two years</button>
       <label class="cmppick" id="cmpPick" hidden>Left side <select id="cmpYear" aria-label="Year on the left side"></select></label>
-      <label class="mappick">Old maps <select id="mapPick" aria-label="Show an old map in place of the photo" disabled><option value="">Off</option></select></label>
+      <label class="mappick">Old maps <select id="mapPick" aria-label="Compare the photo with an old map" disabled><option value="">Off</option></select></label>
       <button class="plain snowbtn" id="snowBtn" type="button" aria-pressed="false" disabled>See it in snow</button>
       <button class="plain back" id="back" type="button" hidden>Recenter</button>
       <button class="plain copy" id="copy" type="button" disabled>Copy link</button>
     </div>
   </main>
+ </div>
 
   <footer>
-    <p>Drag the photo to move around. Compare two years puts one year on each side of a line you can slide; the left side can also be an old map. <span class="keys">The left and right arrow keys change the year.</span>
+    <p>Drag the photo to move around. Compare two years puts one year on each side of a line you can slide. Old maps puts a map on the left of that line and the photo on the right. <span class="keys">The left and right arrow keys change the year.</span>
       The District's collection has no photos between 1927 and 1995. The 1927 set is black and white, less sharp,
       partly from 1930, and does not cover every spot. The snow photos are from a special flight in January 2026, and they leave out a few areas.
       The old maps run from 1791 to 1892. Most cover only the original city, and they are fuzzy up close.</p>
@@ -613,7 +654,6 @@
     var snow = state.over === "snow";
     $("snowBtn").setAttribute("aria-pressed", String(snow));
     $("snowBtn").textContent = snow ? "Hide the snow" : "See it in snow";
-    $("mapPick").value = snow ? "" : state.over;
   }
   function overOff() { if (state.over) { state.over = ""; drawOver(); extrasLoad(); } }
   // What to say about an extra image: loading, failed, not covering the spot, or its caption.
@@ -623,8 +663,9 @@
     if (im.dataset.ok === "0") return the + " could not be loaded.";
     if (im._empty > 0.97) return the + (/s$/.test(e.what) ? " do" : " does") + " not cover this spot.";
     if (im._empty > 0.35) return the + (/s$/.test(e.what) ? " cover" : " covers") + " only part of this view.";
-    if (!e.sharp && key !== "snow" && state.ft < 2000) return e.note + " It is fuzzy this close. Try the Neighborhood view.";
-    return e.note;
+    if (key === "snow") return e.note;
+    if (!e.sharp && state.ft < 2000) return e.note + " It is fuzzy this close. Try the Neighborhood view.";
+    return e.note + " Slide the line to compare it with the photo.";
   }
   function photoUrl(year, wpx, hpx) {
     var g = geo(), hw = g.hw, hh = hw * hpx / wpx;
@@ -809,34 +850,27 @@
   });
   // ---- compare two years: the chosen year on the left, the slider's year on the right ----
   YEARS.forEach(function (yr, i) { var o = document.createElement("option"); o.value = i; o.textContent = yr; $("cmpYear").appendChild(o); });
-  (function () {
-    var grp = document.createElement("optgroup"); grp.label = "Old maps";
-    MAPKEYS.forEach(function (k) {
-      var o = document.createElement("option"); o.value = k; o.textContent = EXTRA[k].pick; grp.appendChild(o);
-      $("mapPick").appendChild(o.cloneNode(true));
-    });
-    $("cmpYear").appendChild(grp);
-  })();
+  MAPKEYS.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = EXTRA[k].pick; $("mapPick").appendChild(o); });
   function drawCompare() {
-    $("cmpBtn").setAttribute("aria-pressed", String(state.compare));
-    $("cmpBtn").textContent = state.compare ? "Stop comparing" : "Compare two years";
-    $("cmpPick").hidden = !state.compare; $("cmpYear").value = state.cmpMap || state.cmp;
+    var years = state.compare && !state.cmpMap;
+    $("cmpBtn").setAttribute("aria-pressed", String(years));
+    $("cmpBtn").textContent = years ? "Stop comparing" : "Compare two years";
+    $("cmpPick").hidden = !years; $("cmpYear").value = state.cmp;
+    $("mapPick").value = state.compare ? state.cmpMap : "";
     frame.style.setProperty("--split", state.split + "%"); $("divider").setAttribute("aria-valuenow", Math.round(state.split));
   }
   $("cmpBtn").addEventListener("click", function () {
     stopPlay(); dropGhost(0, "cghost"); overOff();
-    state.compare = !state.compare;
-    if (state.compare && !state.cmpMap && state.cmp === state.idx) state.cmp = state.idx === 1 ? LATEST : 1;
+    state.compare = !(state.compare && !state.cmpMap); state.cmpMap = "";
+    if (state.compare && state.cmp === state.idx) state.cmp = state.idx === 1 ? LATEST : 1;
     drawCompare(); extrasLoad(); show(); saveHash();
   });
   $("cmpYear").addEventListener("change", function () {
     dropGhost(0, "cghost"); overOff();
-    var v = $("cmpYear").value;
-    if (EXTRA[v]) state.cmpMap = v; else { state.cmpMap = ""; state.cmp = +v; }
-    extrasLoad(); show(); saveHash();
+    state.cmp = +$("cmpYear").value; show(); saveHash();
   });
   var slide = null;
-  function setSplit(v) { state.split = Math.max(4, Math.min(96, v)); drawCompare(); }
+  function setSplit(v) { state.split = Math.max(0, Math.min(100, v)); drawCompare(); }
   $("divider").addEventListener("pointerdown", function (e) {
     e.stopPropagation(); slide = e.pointerId; $("divider").setPointerCapture(e.pointerId);
   });
@@ -853,7 +887,10 @@
     stopPlay(); state.over = state.over === "snow" ? "" : "snow"; drawOver(); extrasLoad(); show(); saveHash();
   });
   $("mapPick").addEventListener("change", function () {
-    stopPlay(); state.over = $("mapPick").value; drawOver(); extrasLoad(); show(); saveHash();
+    stopPlay(); dropGhost(0, "cghost"); overOff();
+    state.cmpMap = $("mapPick").value; state.compare = !!state.cmpMap;
+    if (state.cmpMap && (state.split < 15 || state.split > 85)) state.split = 50;
+    drawCompare(); extrasLoad(); show(); saveHash();
   });
   $("mark").addEventListener("change", function () { if (state.addr) $("ring").hidden = !$("mark").checked; });
   document.querySelectorAll("[data-try]").forEach(function (b) {
@@ -878,7 +915,7 @@
     var h = "#" + encodeURIComponent(state.addr.toLowerCase().replace(/ /g, "-")) + "/" + YEARS[state.idx] + "/" + state.ft;
     if (state.cx !== state.x || state.cy !== state.y) h += "/" + Math.round(state.cx) + "," + Math.round(state.cy);
     if (state.compare) h += state.cmpMap ? "/vs-" + state.cmpMap : "/vs" + YEARS[state.cmp];
-    if (state.over) h += state.over === "snow" ? "/snow" : "/map-" + state.over;
+    if (state.over) h += "/snow";
     return h;
   }
   function saveHash(push) {
@@ -898,8 +935,7 @@
     parts.slice(3).forEach(function (s) {
       var c = s.split(",").map(Number);
       if (s === "snow") over = "snow";
-      else if (/^map-\w+$/.test(s) && EXTRA[s.slice(4)]) over = s.slice(4);
-      else if (/^vs-\w+$/.test(s) && EXTRA[s.slice(3)]) cmpMap = s.slice(3);
+      else if (/^(map|vs)-\w+$/.test(s) && EXTRA[s.replace(/^\w+-/, "")]) cmpMap = s.replace(/^\w+-/, "");
       else if (/^vs\d{4}$/.test(s)) cmp = YEARS.indexOf(+s.slice(2));
       else if (c.length === 2 && isFinite(c[0]) && isFinite(c[1])) center = c;
     });
