@@ -67,6 +67,29 @@
   }
   .frame img.on { opacity: 1; }
   .frame img.bw { filter: grayscale(1) contrast(1.1); }
+  .layer { position: absolute; inset: 0; }
+  #cmp { z-index: 1; display: none; clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0); }
+  .frame.cmp #cmp { display: block; }
+  .frame.same #cmp { clip-path: none; }
+  .scrim, .ring, .year, .scale, .chip, .note { z-index: 2; }
+  .divider {
+    position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--split, 50%); width: 40px; margin-left: -20px;
+    cursor: ew-resize; touch-action: none;
+  }
+  .divider::before {
+    content: ""; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .45);
+  }
+  .divider::after {
+    content: "\2039\00a0\203A"; position: absolute; left: 50%; top: 76%; width: 40px; height: 40px; margin: -20px 0 0 -20px;
+    border-radius: 50%; background: #fff; color: #161c23; font-size: 20px; font-weight: 700; line-height: 38px; text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+  }
+  .divider:focus-visible { outline: none; }
+  .divider:focus-visible::after { outline: 3px solid var(--mark); outline-offset: 2px; }
+  .year.year2 { left: auto; right: 18px; }
+  .frame.cmp .year { font-size: clamp(34px, 6.5vw, 72px); bottom: 12px; }
+  .frame.cmp .scale { display: none; }
   .frame.dragging img { transition: none; }
   .scrim {
     position: absolute; left: 0; right: 0; bottom: 0; height: 40%; pointer-events: none;
@@ -125,6 +148,7 @@
   .seg button { background: var(--panel); color: var(--ink-2); border: 0; border-radius: 0; padding: 8px 13px; }
   .seg button + button { border-left: 1px solid var(--line); }
   .seg button[aria-pressed=true] { background: #3b4f66; color: var(--ink); font-weight: 600; }
+  .tools select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; }
   .tools label { color: var(--ink-2); display: inline-flex; align-items: center; gap: 7px; min-height: 32px; }
   .tools input[type=checkbox] { accent-color: var(--mark); width: 17px; height: 17px; margin: 0; }
   .tools .grp { display: inline-flex; align-items: center; gap: 9px; color: var(--ink-2); }
@@ -151,7 +175,8 @@
     .ticks button > span { padding: 3px 2px; }
     .tools { gap: 10px 14px; }
     .tools .grp { width: 100%; order: 2; }
-    .tools .back { order: 3; }
+    .tools .back, .tools .cmpbtn, .tools .cmppick { order: 3; }
+    .year.year2 { left: auto; right: 12px; }
     .tools .copy { order: 3; margin-left: 0; }
     .seg { display: flex; flex: 1; min-width: 0; }
     .seg button { flex: 1 1 auto; padding: 9px 4px; font-size: 14px; }
@@ -172,19 +197,19 @@
     </div>
     <div class="search">
       <form id="form" autocomplete="off">
-        <label for="q">DC street address</label>
-        <input type="text" id="q" placeholder="Street address, such as 1100 U St NW" spellcheck="false"
+        <label for="q">DC address, place name, or intersection</label>
+        <input type="text" id="q" placeholder="Address, place, or intersection" spellcheck="false"
                role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
         <button class="go" type="submit"><span class="long">Show photos</span><span class="short">Go</span></button>
       </form>
-      <ul class="suggest" id="suggest" role="listbox" aria-label="Matching addresses" hidden></ul>
+      <ul class="suggest" id="suggest" role="listbox" aria-label="Matches" hidden></ul>
       <div class="status" id="status" role="status" aria-live="polite"></div>
     </div>
   </header>
 
   <main>
     <div class="intro" id="intro">
-      <span>Type your own address above, or try</span>
+      <span>Type an address, a place, or an intersection above, or try</span>
       <button type="button" data-try="1500 SOUTH CAPITOL STREET SE" data-label="Nationals Park" data-ft="2000">Nationals Park</button>
       <button type="button" data-try="101 DISTRICT SQUARE SW" data-label="The Wharf" data-ft="2000">The Wharf</button>
       <button type="button" data-try="1309 5TH STREET NE" data-label="Union Market" data-ft="2000">Union Market</button>
@@ -193,7 +218,12 @@
 
     <div class="frame" id="frame">
       <div class="note" id="note">Loading.</div>
+      <div class="layer" id="base"></div>
+      <div class="layer" id="cmp"></div>
       <div class="scrim" id="scrim" hidden></div>
+      <div class="divider" id="divider" role="slider" tabindex="0" aria-label="Divider between the two years"
+           aria-valuemin="4" aria-valuemax="96" aria-valuenow="50" hidden></div>
+      <div class="year year2" id="year2" hidden></div>
       <div class="ring" id="ring" hidden></div>
       <div class="year" id="year" hidden></div>
       <div class="scale" id="scale" hidden><span></span><i></i></div>
@@ -217,19 +247,21 @@
           <button type="button" data-ft="6000">Wide</button>
         </span>
       </span>
-      <label><input type="checkbox" id="mark" checked> Mark the address</label>
-      <button class="plain back" id="back" type="button" hidden>Back to the address</button>
+      <label><input type="checkbox" id="mark" checked> Mark the spot</label>
+      <button class="plain cmpbtn" id="cmpBtn" type="button" aria-pressed="false" disabled>Compare two years</button>
+      <label class="cmppick" id="cmpPick" hidden>Left side <select id="cmpYear" aria-label="Year on the left side"></select></label>
+      <button class="plain back" id="back" type="button" hidden>Recenter</button>
       <button class="plain copy" id="copy" type="button" disabled>Copy link</button>
     </div>
   </main>
 
   <footer>
-    <p>Drag the photo to move around. <span class="keys">The left and right arrow keys change the year.</span>
+    <p>Drag the photo to move around. Compare two years puts one year on each side of a line you can slide. <span class="keys">The left and right arrow keys change the year.</span>
       The District's collection has no photos between 1927 and 1995. The 1927 set is black and white, less sharp,
       partly from 1930, and does not cover every spot.</p>
     <p>Photos: DC Office of the Chief Technology Officer (DC GIS) and partner agencies, from
       <a href="https://opendata.dc.gov/pages/dc-from-above">Open Data DC</a>. The 1927 photos are National Archives scans.
-      This site is not affiliated with the DC government. Address lookups go straight to the District's servers,
+      This site is not affiliated with the DC government. Searches go straight to the District's servers,
       and this site stores nothing you type.</p>
   </footer>
 </div>
@@ -238,7 +270,7 @@
 (function () {
   "use strict";
   var IMG = "https://imagery.dcgis.dc.gov/dcgis/rest/services/Ortho/Ortho_{y}/ImageServer/exportImage";
-  var ADDR = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Location_WebMercator/MapServer/0/query";
+  var MAR = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Location_WebMercator/MapServer/";  // 0 addresses, 2 intersections, 3 places
   var YEARS = [1927, 1995, 1999, 2002, 2005, 2009, 2013, 2015, 2017, 2019, 2021, 2023, 2025];
   var ZOOMS = [250, 700, 2000, 6000];
   var START = { addr: "1500 SOUTH CAPITOL STREET SE", label: "Nationals Park", ft: 2000 };
@@ -254,7 +286,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var frame = $("frame"), slider = $("slider"), ticks = $("ticks"), q = $("q"), suggest = $("suggest");
-  var state = { addr: null, label: "", start: false, x: 0, y: 0, cx: 0, cy: 0, ghost: null, ft: 700, pref: 700,
+  var state = { addr: null, label: "", start: false, x: 0, y: 0, cx: 0, cy: 0, ghost: null, cghost: null, compare: false, cmp: 1, split: 50, ft: 700, pref: 700,
     idx: YEARS.length - 1, gen: 0, imgs: [], timer: null };
   var rz = null, lastW = 0, lastH = 0;
 
@@ -277,17 +309,120 @@
     }
     return w.join(" ");
   }
+  function ask(layer, where, fields, count, order) {
+    var p = new URLSearchParams({ where: where, outFields: fields, outSR: "3857", returnGeometry: "true",
+      resultRecordCount: String(count), f: "json" });
+    if (order) p.set("orderByFields", order);
+    return fetch(MAR + layer + "/query?" + p).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) throw new Error(d.error.message || "Lookup service error");
+      return d.features || [];
+    });
+  }
   function lookup(where, count) {
-    var p = new URLSearchParams({ where: where, outFields: "ADDRESS", outSR: "3857", returnGeometry: "true",
-      resultRecordCount: String(count), orderByFields: "ADDRESS", f: "json" });
-    return fetch(ADDR + "?" + p).then(function (r) { return r.json(); }).then(function (d) {
-      if (d.error) throw new Error(d.error.message || "Address service error");
-      return (d.features || []).map(function (f) { return { addr: f.attributes.ADDRESS, x: f.geometry.x, y: f.geometry.y }; });
+    return ask(0, where, "ADDRESS", count, "ADDRESS").then(function (fs) {
+      return fs.map(function (f) { return { addr: f.attributes.ADDRESS, x: f.geometry.x, y: f.geometry.y }; });
+    });
+  }
+  function uniq(list) {            // one entry per spot and per name
+    var seen = {};
+    return list.filter(function (it) {
+      var k = Math.round(it.x / 15) + "," + Math.round(it.y / 15);
+      if (seen[k] || seen["n" + it.addr]) return false;
+      seen[k] = seen["n" + it.addr] = 1; return true;
+    });
+  }
+  // Named places: landmarks, Metro stations, parks, buildings. pattern = exact SQL pattern, used for shared links.
+  function places(text, pattern) {
+    var t = text.toUpperCase().replace(/[%_']/g, " ").replace(/\s+/g, " ").trim();
+    if (!pattern && t.length < 3) return Promise.resolve([]);
+    var where = (pattern ? "NAME LIKE '" + pattern + "'" : "NAME LIKE '%" + t + "%'") + " AND STATUS = 'ACTIVE'";
+    return ask(3, where, "NAME", 80).then(function (fs) {
+      var list = fs.map(function (f) {
+        var n = f.attributes.NAME;
+        return { addr: n, x: f.geometry.x, y: f.geometry.y,
+          rank: pattern || n === t ? 0 : n.indexOf(t) === 0 ? 1 : (" " + n + " ").indexOf(" " + t + " ") >= 0 ? 2 : 3 };
+      });
+      list.sort(function (a, b) { return a.rank - b.rank || a.addr.length - b.addr.length; });
+      return uniq(list).slice(0, 7);
+    });
+  }
+  // Intersections, typed as "14th and U", "Wisconsin & M St NW", and so on.
+  var TYPES = { WAY: 1, WALK: 1, MEWS: 1, ROW: 1, BRIDGE: 1, PLAZA: 1, FREEWAY: 1, EXPRESSWAY: 1 };
+  Object.keys(ABBR).forEach(function (k) { TYPES[ABBR[k]] = 1; });
+  function nth(w) {
+    if (!/^\d+$/.test(w)) return w;
+    var n = +w % 100;
+    return w + (n >= 11 && n <= 13 ? "TH" : ["TH", "ST", "ND", "RD"][n % 10] || "TH");
+  }
+  function side(text) {
+    var w = text.toUpperCase().replace(/[.,']/g, " ").trim().split(/\s+/).filter(Boolean), quad = "", last;
+    if (w.length > 1 && LONGQ[w[w.length - 1]]) w[w.length - 1] = LONGQ[w[w.length - 1]];
+    if (w.length > 1 && QUADS[w[w.length - 1]]) quad = w.pop();
+    if (w.length > 1) { last = w[w.length - 1]; if (TYPES[ABBR[last] || last]) w.pop(); }
+    if (w.length === 1) w[0] = ORD[w[0]] || NICK[w[0]] || nth(w[0]);
+    return { name: w.join(" "), quad: quad };
+  }
+  function splitCross(text) {
+    var m = text.split(/\s+(?:AND|AT)\s+|\s*[&@]\s*/i);
+    if (m.length !== 2) return null;
+    var a = side(m[0]), b = side(m[1]);
+    return a.name && b.name ? [a, b] : null;
+  }
+  function crossings(pair, loose) {
+    var a = sql(pair[0].name), b = sql(pair[1].name), quad = pair[0].quad || pair[1].quad;
+    var is = loose ? " LIKE '" + b + "%'" : " = '" + b + "'";
+    var where = "((STREET_1_NAME = '" + a + "' AND STREET_2_NAME" + is + ") OR (STREET_2_NAME = '" + a +
+      "' AND STREET_1_NAME" + is + ")) AND STATUS = 'ACTIVE'";
+    return ask(2, where, "NAME,STREET_1_QUADRANT,STREET_2_QUADRANT", 80).then(function (fs) {
+      var list = fs.map(function (f) {
+        var t = f.attributes;
+        return { addr: t.NAME, x: f.geometry.x, y: f.geometry.y,
+          rank: (quad && t.STREET_1_QUADRANT !== quad && t.STREET_2_QUADRANT !== quad ? 2 : 0) + (t.NAME.indexOf(pair[0].name + " ") === 0 ? 0 : 1) };
+      });
+      list.sort(function (x, y) { return x.rank - y.rank || x.addr.length - y.addr.length; });
+      return uniq(list).slice(0, 7);
+    });
+  }
+  // Works out what the text means: an intersection, a street address, or a named place.
+  // Returns { list, pick, msg }: pick is set when there is one clear answer.
+  function find(text, opt) {
+    var hash = opt && opt.hash, plain = hash ? text.replace(/-/g, " ") : text;
+    var n = normalize(plain), pair = splitCross(plain), digit = /^\d/.test(n);
+    var key = function (v) { return v.toUpperCase().replace(/[^A-Z0-9]/g, ""); };
+    var first = !pair ? Promise.resolve(null) : crossings(pair).then(function (l) {
+      if (!l.length) return null;
+      var same = l.filter(function (it) { return key(it.addr) === key(plain); })[0];
+      return { list: l, pick: same || (hash || l.length === 1 ? l[0] : null), msg: "More than one intersection matches. Pick one." };
+    });
+    return first.then(function (r) {
+      if (r || !digit) return r;
+      return lookup("ADDRESS = '" + sql(n) + "'", 1).then(function (l) {
+        if (l.length) return { list: l, pick: l[0] };
+        return lookup("ADDRESS LIKE '" + sql(n) + "%'", 7).then(function (l2) {
+          return l2.length ? { list: l2, pick: l2.length === 1 ? l2[0] : null, msg: "More than one address matches. Pick one." } : null;
+        });
+      });
+    }).then(function (r) {
+      if (r) return r;
+      return places(plain, hash ? sql(text.toUpperCase()).replace(/[-%]/g, "_") : "").then(function (l) {
+        return l.length ? { list: l, pick: l[0].rank === 0 || l.length === 1 ? l[0] : null, msg: "More than one place matches. Pick one." } : null;
+      });
+    }).then(function (r) {
+      var m = n.match(/^(\S+)\s+(\S+)/);
+      if (r || !digit || !m) return r;
+      return lookup("ADDRESS LIKE '" + sql(m[1] + " " + m[2]) + "%'", 7).then(function (l) {
+        return l.length ? { list: l, pick: null, msg: "No exact match. Did you mean one of these?" } : null;
+      });
     });
   }
   function sql(s) { return s.replace(/'/g, "''"); }
+  var CAPS = { NW: 1, NE: 1, SW: 1, SE: 1, DC: 1, US: 1, USA: 1, RFK: 1, JFK: 1, FBI: 1, MLK: 1, UDC: 1, II: 1, III: 1, IV: 1 };
   function title(s) {
-    return s.toLowerCase().replace(/(^|[\s-])[a-z]/g, function (c) { return c.toUpperCase(); }).replace(/\b(Nw|Ne|Sw|Se)\b/g, function (m) { return m.toUpperCase(); });
+    return s.toLowerCase().replace(/[a-z0-9]+/g, function (w, at) {
+      if (CAPS[w.toUpperCase()]) return w.toUpperCase();
+      if (at && (w === "and" || w === "at" || w === "of" || w === "the")) return w;
+      return /^\d/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1);
+    });
   }
   function status(text, bad) { var el = $("status"); el.textContent = text || ""; el.classList.toggle("bad", !!bad); }
 
@@ -311,11 +446,14 @@
   function offer(list, text) { sugItems = list; sugSel = -1; drawSuggest(); status(text); q.focus(); }
   q.addEventListener("input", function () {
     clearTimeout(sugTimer); searchSeq++;
-    var n = normalize(q.value);
-    if (n.length < 4 || !/^\d/.test(n)) { closeSuggest(); return; }
+    var text = q.value, n = normalize(text), pair = splitCross(text);
+    if (text.trim().length < 3) { closeSuggest(); return; }
     sugTimer = setTimeout(function () {
-      var seq = ++sugSeq;
-      lookup("ADDRESS LIKE '" + sql(n) + "%'", 7).then(function (list) {
+      var seq = ++sugSeq, go;
+      if (pair) go = crossings(pair, true);
+      else if (/^\d/.test(n)) go = lookup("ADDRESS LIKE '" + sql(n) + "%'", 7).then(function (l) { return l.length ? l : places(text); });
+      else go = places(text);
+      go.then(function (list) {
         if (seq !== sugSeq) return;
         sugItems = list; sugSel = -1; drawSuggest();
       }).catch(function () {});
@@ -339,35 +477,22 @@
   });
   // Looks the text up and shows it. A failed search never disturbs the photos already on screen.
   function search(text, opt) {
-    var n = normalize(text), seq = ++searchSeq;
+    var seq = ++searchSeq;
     closeSuggest();
-    if (!n) return;
-    if (!/^\d/.test(n)) {
-      status("Type a street address that starts with a number, such as 1100 U St NW. Place names do not work yet.", true);
-      return;
-    }
-    status("Looking up the address.");
-    lookup("ADDRESS = '" + sql(n) + "'", 1).then(function (list) {
-      return list.length ? list : lookup("ADDRESS LIKE '" + sql(n) + "%'", 7);
-    }).then(function (list) {
+    if (!text.trim()) return;
+    status("Looking it up.");
+    find(text, opt).then(function (r) {
       if (seq !== searchSeq) return;
-      if (list.length === 1) { choose(list[0], opt); return; }
-      if (list.length > 1) { offer(list, "More than one address matches. Pick one."); return; }
-      var m = n.match(/^(\S+)\s+(\S+)/);
-      if (!m) { fail(text); return; }
-      return lookup("ADDRESS LIKE '" + sql(m[1] + " " + m[2]) + "%'", 7).then(function (near) {
-        if (seq !== searchSeq) return;
-        if (near.length) offer(near, "No exact match. Did you mean one of these?"); else fail(text);
-      });
+      if (!r) fail(text); else if (r.pick) choose(r.pick, opt); else offer(r.list, r.msg);
     }).catch(function () {
       if (seq !== searchSeq) return;
-      status("The District's address service did not respond. Try again in a moment.", true);
+      status("The District's lookup service did not respond. Try again in a moment.", true);
       if (!state.addr) $("note").textContent = "The District's servers did not respond. Try again in a moment.";
     });
   }
   function fail(text) {
-    status("No DC address matches \u201C" + text.trim() + "\u201D. Check the spelling and the quadrant (NW, NE, SW, or SE).", true);
-    if (!state.addr) $("note").textContent = "Type a DC address above.";
+    status("Nothing in DC matches \u201C" + text.trim() + "\u201D. Try an address with its quadrant, a place name, or an intersection such as 14th and U.", true);
+    if (!state.addr) $("note").textContent = "Type a DC address, place, or intersection above.";
   }
   function choose(it, opt) {
     opt = opt || {};
@@ -378,6 +503,8 @@
     var c = opt.center;
     if (c && Math.abs(c[0] - it.x) < 30000 && Math.abs(c[1] - it.y) < 30000) { state.cx = c[0]; state.cy = c[1]; }
     state.ft = opt.ft || state.pref;
+    if ("cmp" in opt) { state.compare = opt.cmp >= 0; if (opt.cmp >= 0) state.cmp = opt.cmp; }
+    drawCompare();
     if (opt.idx >= 0) state.idx = opt.idx;
     drawZoom(); load();
     if (!opt.start) saveHash(!opt.replace);
@@ -400,15 +527,22 @@
     im.style.transform = "translate(" + ((im._tx || 0) + dx) + "px," + ((im._ty || 0) + dy) + "px) scale(" + (im._s || 1) + ")";
   }
   function discard(im) { im.onload = im.onerror = null; im.removeAttribute("src"); im.remove(); }
-  function dropGhost(delay) {
-    var g = state.ghost; if (!g) return;
-    state.ghost = null;
+  function dropGhost(delay, which) {
+    which = which || "ghost";
+    var g = state[which]; if (!g) return;
+    state[which] = null;
     if (delay) setTimeout(function () { g.remove(); }, delay); else g.remove();
   }
-  function onScreen() {           // the photo currently visible, if any
+  function onScreen() {           // the main photo currently visible, if any
     var cur = state.imgs[state.idx];
     return (cur && cur.dataset.ok === "1") ? cur : state.ghost;
   }
+  function cmpOnScreen() {        // the left-side photo in compare mode, if any
+    if (!state.compare || state.cmp === state.idx) return null;
+    var cur = state.imgs[state.cmp];
+    return (cur && cur.dataset.ok === "1") ? cur : state.cghost;
+  }
+  function visible() { return [onScreen(), cmpOnScreen()].filter(Boolean); }
   function photoUrl(year, wpx, hpx) {
     var g = geo(), hw = g.hw, hh = hw * hpx / wpx;
     var p = new URLSearchParams({ bbox: [state.cx - hw, state.cy - hh, state.cx + hw, state.cy + hh].join(","),
@@ -429,18 +563,18 @@
   // Loads all 13 years at once, so the slider is smooth. keep = leave the visible photo up until its replacement arrives.
   function load(keep) {
     stopPlay();
-    var gen = ++state.gen, stay = keep ? onScreen() : null;
-    if (state.ghost && state.ghost !== stay) state.ghost.remove();
-    state.imgs.forEach(function (im) { if (im !== stay) discard(im); });
-    state.imgs = []; state.ghost = stay;
-    if (stay) { stay.onload = stay.onerror = null; }
+    var gen = ++state.gen, stay = keep ? onScreen() : null, cstay = keep ? cmpOnScreen() : null;
+    [state.ghost, state.cghost].forEach(function (g) { if (g && g !== stay && g !== cstay) g.remove(); });
+    state.imgs.forEach(function (im) { if (im !== stay && im !== cstay) discard(im); });
+    state.imgs = []; state.ghost = stay; state.cghost = cstay;
+    [stay, cstay].forEach(function (g) { if (g) g.onload = g.onerror = null; });
 
     frame.classList.add("live"); placeRing();
     $("note").hidden = true;
     ["year", "scale", "scrim", "place"].forEach(function (id) { $(id).hidden = false; });
     $("ring").hidden = !$("mark").checked;
     $("place").textContent = state.label;
-    slider.disabled = false; $("play").disabled = false; $("copy").disabled = false;
+    slider.disabled = false; $("play").disabled = false; $("copy").disabled = false; $("cmpBtn").disabled = false;
 
     var r = frame.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
     var wpx = Math.min(1800, Math.round(r.width * dpr)), hpx = Math.round(wpx * r.height / r.width);
@@ -465,7 +599,7 @@
         got++; progress(); show(); next();
       };
       im.onload = function () { done(true); }; im.onerror = function () { done(false); };
-      frame.insertBefore(im, $("scrim")); state.imgs.push(im);
+      $(state.compare && i === state.cmp ? "cmp" : "base").appendChild(im); state.imgs.push(im);
       ticks.children[i].classList.add("pending");
       queue.push(im);
     });
@@ -478,21 +612,30 @@
     progress(); show();
   }
   function show() {
+    var two = state.compare, same = two && state.cmp === state.idx, split = two && !same;
+    frame.classList.toggle("cmp", two); frame.classList.toggle("same", same);
     state.imgs.forEach(function (im, i) {
-      var on = i === state.idx && im.dataset.ok === "1";
+      var left = two && i === state.cmp, home = $(left ? "cmp" : "base");
+      if (im.parentNode !== home) home.appendChild(im);
+      var on = im.dataset.ok === "1" && (i === state.idx || left);
       im.classList.toggle("on", on); im.setAttribute("aria-hidden", String(!on));
     });
     Array.prototype.forEach.call(ticks.children, function (b, i) { b.classList.toggle("cur", i === state.idx); });
-    var yr = YEARS[state.idx], now = state.imgs[state.idx];
-    $("year").textContent = yr;
+    var yr = YEARS[state.idx], now = state.imgs[state.idx], lnow = state.imgs[state.cmp];
+    $("year").textContent = split ? YEARS[state.cmp] : yr; $("year2").textContent = yr;
+    if (state.addr) { $("divider").hidden = !split; $("year2").hidden = !split; }
     slider.value = state.idx; slider.setAttribute("aria-valuetext", String(yr));
     if (now && now.dataset.ok !== undefined) dropGhost(now.dataset.ok === "1" ? 320 : 0);
+    if (!split || (lnow && lnow.dataset.ok !== undefined)) dropGhost(split && lnow.dataset.ok === "1" ? 320 : 0, "cghost");
 
     var tip = "";
     if (now && now.dataset.ok === "0") tip = "The " + yr + " photo could not be loaded.";
     else if (now && now._empty > 0.97) tip = "No " + yr + " photo covers this spot.";
     else if (now && now._empty > 0.2) tip = "The " + yr + " photos cover only part of this view.";
     else if (state.addr && yr === 1927 && state.ft < 700) tip = "The 1927 photos are blurry this close. Try the Block view.";
+    if (!tip && split && lnow && lnow._empty > 0.2) {
+      tip = lnow._empty > 0.97 ? "No " + YEARS[state.cmp] + " photo covers this spot." : "The " + YEARS[state.cmp] + " photos cover only part of this view.";
+    }
     $("hint").textContent = tip; $("hint").hidden = !tip;
   }
   function setYear(i, fromPlay) {
@@ -512,7 +655,7 @@
   // ---- drag to move --------------------------------------------------------
   var drag = null;
   function shift(dx, dy) {
-    state.imgs.concat(state.ghost || []).forEach(function (im) { moveTo(im, dx, dy); });
+    state.imgs.concat(state.ghost || [], state.cghost || []).forEach(function (im) { moveTo(im, dx, dy); });
     placeRing(dx, dy);
   }
   frame.addEventListener("pointerdown", function (e) {
@@ -529,8 +672,8 @@
     if (!drag || e.pointerId !== drag.id) return;
     var d = drag; drag = null; frame.classList.remove("dragging");
     if (Math.abs(d.dx) + Math.abs(d.dy) < 4) { shift(0, 0); return; }
-    var g = geo(), stay = onScreen();
-    if (stay) { stay._tx = (stay._tx || 0) + d.dx; stay._ty = (stay._ty || 0) + d.dy; }
+    var g = geo();
+    visible().forEach(function (im) { im._tx = (im._tx || 0) + d.dx; im._ty = (im._ty || 0) + d.dy; });
     state.cx -= d.dx * g.mpp; state.cy += d.dy * g.mpp;
     load(true); saveHash();
   }
@@ -548,7 +691,7 @@
   });
   slider.addEventListener("input", function () { setYear(+slider.value); });
   document.addEventListener("keydown", function (e) {
-    if (!state.addr || e.target === q || e.target === slider || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!state.addr || e.target === q || e.target === slider || e.target === $("divider") || e.target === $("cmpYear") || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === "ArrowLeft") { setYear(state.idx - 1); e.preventDefault(); }
     if (e.key === "ArrowRight") { setYear(state.idx + 1); e.preventDefault(); }
   });
@@ -569,11 +712,42 @@
   }
   $("zoom").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || +b.dataset.ft === state.ft) return;
-    var k = state.ft / +b.dataset.ft, stay = onScreen();
+    var k = state.ft / +b.dataset.ft, stays = visible();
     state.ft = state.pref = +b.dataset.ft; drawZoom();
     if (!state.addr) return;
-    if (stay) { stay._tx = (stay._tx || 0) * k; stay._ty = (stay._ty || 0) * k; stay._s = (stay._s || 1) * k; moveTo(stay, 0, 0); }
+    stays.forEach(function (im) { im._tx = (im._tx || 0) * k; im._ty = (im._ty || 0) * k; im._s = (im._s || 1) * k; moveTo(im, 0, 0); });
     load(true); saveHash();
+  });
+  // ---- compare two years: the chosen year on the left, the slider's year on the right ----
+  YEARS.forEach(function (yr, i) { var o = document.createElement("option"); o.value = i; o.textContent = yr; $("cmpYear").appendChild(o); });
+  function drawCompare() {
+    $("cmpBtn").setAttribute("aria-pressed", String(state.compare));
+    $("cmpBtn").textContent = state.compare ? "Stop comparing" : "Compare two years";
+    $("cmpPick").hidden = !state.compare; $("cmpYear").value = state.cmp;
+    frame.style.setProperty("--split", state.split + "%"); $("divider").setAttribute("aria-valuenow", Math.round(state.split));
+  }
+  $("cmpBtn").addEventListener("click", function () {
+    stopPlay(); dropGhost(0, "cghost");
+    state.compare = !state.compare;
+    if (state.compare && state.cmp === state.idx) state.cmp = state.idx === 1 ? YEARS.length - 1 : 1;
+    drawCompare(); show(); saveHash();
+  });
+  $("cmpYear").addEventListener("change", function () {
+    dropGhost(0, "cghost"); state.cmp = +$("cmpYear").value; show(); saveHash();
+  });
+  var slide = null;
+  function setSplit(v) { state.split = Math.max(4, Math.min(96, v)); drawCompare(); }
+  $("divider").addEventListener("pointerdown", function (e) {
+    e.stopPropagation(); slide = e.pointerId; $("divider").setPointerCapture(e.pointerId);
+  });
+  $("divider").addEventListener("pointermove", function (e) {
+    if (slide !== e.pointerId) return;
+    var r = frame.getBoundingClientRect(); setSplit((e.clientX - r.left) / r.width * 100);
+  });
+  ["pointerup", "pointercancel"].forEach(function (t) { $("divider").addEventListener(t, function (e) { if (slide === e.pointerId) slide = null; }); });
+  $("divider").addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { setSplit(state.split - 4); e.preventDefault(); }
+    if (e.key === "ArrowRight") { setSplit(state.split + 4); e.preventDefault(); }
   });
   $("mark").addEventListener("change", function () { if (state.addr) $("ring").hidden = !$("mark").checked; });
   document.querySelectorAll("[data-try]").forEach(function (b) {
@@ -593,10 +767,11 @@
     }, 400);
   });
 
-  // ---- shareable link: #address/year/feet[/x,y of the view if moved] -------
+  // ---- shareable link: #name/year/feet[/x,y of the view if moved][/vsYEAR when comparing] -------
   function hashStr() {
     var h = "#" + encodeURIComponent(state.addr.toLowerCase().replace(/ /g, "-")) + "/" + YEARS[state.idx] + "/" + state.ft;
     if (state.cx !== state.x || state.cy !== state.y) h += "/" + Math.round(state.cx) + "," + Math.round(state.cy);
+    if (state.compare) h += "/vs" + YEARS[state.cmp];
     return h;
   }
   function saveHash(push) {
@@ -612,14 +787,18 @@
     }
     if (state.addr && !state.start && location.hash === hashStr()) return;
     var parts = raw.split("/").map(function (s) { try { return decodeURIComponent(s); } catch (e) { return s; } });
-    var c = (parts[3] || "").split(",").map(Number), ft = +parts[2];
-    search(parts[0].replace(/-/g, " "), {
-      replace: true, idx: YEARS.indexOf(+parts[1]), ft: ZOOMS.indexOf(ft) >= 0 ? ft : 0,
-      center: c.length === 2 && isFinite(c[0]) && isFinite(c[1]) ? c : null });
+    var ft = +parts[2], center = null, cmp = -1;
+    parts.slice(3).forEach(function (s) {
+      var c = s.split(",").map(Number);
+      if (/^vs\d{4}$/.test(s)) cmp = YEARS.indexOf(+s.slice(2));
+      else if (c.length === 2 && isFinite(c[0]) && isFinite(c[1])) center = c;
+    });
+    search(parts[0], { hash: true, replace: true, idx: YEARS.indexOf(+parts[1]), ft: ZOOMS.indexOf(ft) >= 0 ? ft : 0,
+      center: center, cmp: cmp });
   }
   window.addEventListener("hashchange", readHash);
   window.addEventListener("popstate", readHash);
-  drawZoom(); show(); $("hint").hidden = true;
+  drawZoom(); drawCompare(); show(); $("hint").hidden = true;
   readHash();
 })();
 </script>
